@@ -30,18 +30,35 @@ jobs:
           node <<'NODE'
           const { chromium } = require('playwright');
           const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
           (async () => {
             const browser = await chromium.launch({headless:true});
             const results = [];
+            const provenance = JSON.parse(fs.readFileSync('public/tesot/product-provenance.json','utf8'));
+            const bytes = fs.readFileSync('public/tesot/product.webp');
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),provenance.assetSha256);
+            assert.equal(bytes.length,provenance.bytes);
+            assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+            results.push({scope:'asset',status:'PASS',checks:['SHA-256','byte length','WebP signature'],provenance});
             for (const width of [320, 360, 390, 430, 768]) {
               const page = await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
               const errors = [];
+              const external = [];
+              page.on('request', req => { if (/^https?:/.test(req.url()) && !req.url().startsWith('http://127.0.0.1:3000/')) external.push(req.url()); });
               page.on('pageerror', e => errors.push(e.message));
               await page.goto('http://127.0.0.1:3000/');
               await page.getByRole('heading',{name:/Mahsulot sizdan/}).waitFor();
               assert.equal(await page.locator('.source-card').evaluate(el=>getComputedStyle(el).animationName),'none');
               assert.equal(await page.locator('.sale-card').evaluate(el=>getComputedStyle(el).opacity),'1');
               assert.equal(await page.locator('.stage').count(),3);
+              const photos = await page.locator('.product-photo').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{await img.decode();return {src:img.currentSrc,id:img.dataset.productId,width:img.naturalWidth,height:img.naturalHeight,filter:getComputedStyle(img).filter};})));
+              assert.equal(photos.length,2);
+              assert.equal(photos[0].src,photos[1].src);
+              assert.equal(photos[0].id,photos[1].id);
+              assert(photos.every(p=>p.width===provenance.width&&p.height===provenance.height));
+              assert.notEqual(photos[0].filter,photos[1].filter);
+              assert.deepEqual(external,[]);
               await page.getByRole('button',{name:/Animatsiyani qayta/}).click();
               assert.equal(await page.locator('.scene').getAttribute('data-replay'),'1');
               assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
@@ -65,12 +82,13 @@ jobs:
               await page.getByRole('button',{name:/Назад/}).click();
               await page.getByRole('heading',{name:/Товар ваш/}).waitFor();
               assert.deepEqual(errors,[]);
-              results.push({width,status:'PASS',checks:['UZ','RU','no horizontal overflow','CTA','invalid URL','valid URL','back','no pageerror','reduced motion','final order visible','three stages','replay','heading focus','photo upload']});
+              results.push({width,status:'PASS',checks:['UZ','RU','no horizontal overflow','CTA','invalid URL','valid URL','back','no pageerror','reduced motion','final order visible','three stages','replay','heading focus','photo upload','local photo decode','same source URL','same product ID','photo dimensions','distinct photo treatment','no external requests']});
               await page.close();
             }
             const motion = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'no-preference'});
             await motion.goto('http://127.0.0.1:3000/');
             await motion.getByRole('heading',{name:/Mahsulot sizdan/}).waitFor();
+            await motion.locator('.product-photo').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
             await motion.getByRole('button',{name:/Animatsiyani qayta/}).click();
             async function frame(ms) {
               return motion.evaluate(ms => {
@@ -88,6 +106,22 @@ jobs:
             assert.equal(await motion.locator('.scene').getAttribute('data-replay'),'2');
             results.push({width:390,status:'PASS',checks:['source phase','creative phase','order phase','replay resets scene']});
             await motion.close();
+            for (const viewport of [{width:320,height:568},{width:390,height:667},{width:430,height:932}]) {
+              const compact=await browser.newPage({viewport,reducedMotion:'reduce'});
+              await compact.goto('http://127.0.0.1:3000/');
+              await compact.locator('.product-photo').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+              for (const lang of ['UZ','RU']) {
+                await compact.getByRole('button',{name:lang,exact:true}).click();
+                assert(await compact.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                const cta=compact.locator('.actions .primary');
+                await cta.scrollIntoViewIfNeeded();
+                assert(await cta.isVisible());
+                const b=await cta.boundingBox(); assert(b&&b.height>=44&&b.width>0);
+                await compact.screenshot({path:'evidence/compact-'+viewport.width+'x'+viewport.height+'-'+lang+'.png',fullPage:true});
+              }
+              results.push({viewport,status:'PASS',checks:['compact UZ','compact RU','horizontal overflow','CTA reachable','CTA touch size']});
+              await compact.close();
+            }
             await browser.close();
             require('node:fs').writeFileSync('evidence/qa.json',JSON.stringify(results,null,2));
           })().catch(e=>{console.error(e);process.exit(1)});
@@ -95,5 +129,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tesot-intro-evidence
+          name: tesot-intro-v3-evidence
           path: evidence/
