@@ -1,0 +1,37 @@
+name: Initialize Next.js
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/init-next.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate official scaffold
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e package.json
+          cd "$RUNNER_TEMP"
+          npx --yes create-next-app@latest demo --ts --tailwind --eslint --app --src-dir --use-npm --import-alias '@/*' --skip-install --disable-git --yes
+          cp -a demo/. "$GITHUB_WORKSPACE/"
+      - name: Install and build
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Commit verified scaffold
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m "chore: initialize official Next.js scaffold"
+          git push origin HEAD:main
