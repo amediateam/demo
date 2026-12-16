@@ -30,7 +30,6 @@ h1:focus{outline:none}
 .source-card,.creative-card,.sale-card{position:absolute;background:#fff;border:1px solid #ffffffba;box-shadow:0 10px 28px #3b48251c,0 1px 3px #3b482510;will-change:transform,opacity}
 .source-card{width:37%;left:6%;top:25%;padding:7px;border-radius:18px;transform:rotate(-11deg);animation:source-story 3.6s var(--ease) both}
 .source-image{background:linear-gradient(145deg,#e9e0d3,#d7cbb8);border-radius:12px;aspect-ratio:1/1}
-.bag{width:100%;height:100%;display:block;position:relative;z-index:1}
 .mini-label{font-size:10px;font-weight:650;color:var(--secondary);padding:7px 2px 2px;white-space:normal}
 .creative-card{width:53%;left:36%;top:16%;border-radius:22px;padding:8px;transform:rotate(6deg);animation:creative-story 3.6s var(--ease) both}
 .creative-top{display:flex;align-items:center;justify-content:space-between;margin:1px 2px 7px}
@@ -92,3 +91,29 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 @media(max-width:350px){.tesot{gap:14px}.hero{height:285px}.sale-card{padding:8px;gap:7px}.sale-card b{font-size:15px}.sale-check{width:33px;height:33px}.creative-card{top:19%}.creative-bottom strong{font-size:12px}.intro-copy p{font-size:14px}.eyebrow{margin-bottom:9px}}
 @media(max-height:700px){.tesot{gap:13px;padding-top:16px}.hero{height:285px}.intro-copy p{margin-top:9px}.actions{padding-top:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.light-sweep{opacity:0}.sparkle{opacity:.82}}
+
+/* TESOT Intro V3 — one local photographic master, two editorial treatments. */
+.hero{background:#e8eedf;border-color:#e0e6d8;box-shadow:inset 0 1px 0 #fff,0 12px 30px -24px #33432380}
+.glow{background:radial-gradient(ellipse at 57% 30%,#fcffe9 0%,#dce9bb 43%,#e8eddf 84%);}
+.orbit{border-color:#90a66b28}
+.source-card,.creative-card{box-shadow:0 24px 38px -18px #2a392b48,0 6px 12px #34472b15,0 1px 2px #34472b15;backface-visibility:hidden}
+.source-card{padding:7px;top:24%;width:37%;z-index:1}
+.source-image{position:relative;aspect-ratio:1/1;overflow:hidden;background:#ede9e0;isolation:isolate}
+.product-photo{display:block;object-fit:contain;object-position:center;user-select:none;pointer-events:none}
+.source-image .product-photo-source{padding:0;mix-blend-mode:multiply;filter:saturate(.83) contrast(.96);transform:scale(1.03)}
+.photo-frame{position:absolute;inset:8px;border:1px solid #fff7;border-radius:8px;pointer-events:none}
+.creative-card{width:53%;left:36%;top:16%;z-index:2;border-color:#fffc;background:#fff}
+.creative-image{aspect-ratio:1.18;isolation:isolate;background:radial-gradient(ellipse at 56% 29%,#fff5df 0%,#e4cba5 52%,#c9ac86 100%)}
+.studio-halo{width:88%;left:6%;top:0%;background:radial-gradient(ellipse,#fff9e3e6,#fff4d800 73%);box-shadow:none}
+.creative-image .product-photo-creative{mix-blend-mode:multiply;filter:contrast(1.04) saturate(1.02);transform:scale(1.12);animation:studio-focus 3.6s var(--ease) both}
+.studio-light{position:absolute;inset:0;background:linear-gradient(145deg,#fff7d43a,transparent 40%,#86634010);pointer-events:none}
+.studio-caption{bottom:7px;left:8px;color:#674d30;font-size:6.5px;letter-spacing:1.2px;text-shadow:0 1px 2px #fff7}
+.sale-card{background:#fffffff5;border-color:#fff;box-shadow:0 12px 30px -10px #35482f48,0 1px 2px #34472b18}
+.magic-halo{position:absolute;width:62%;aspect-ratio:1;top:18%;left:19%;border-radius:50%;background:radial-gradient(ellipse,#fbffdcb0,transparent 68%);opacity:0;animation:magic-halo 3.6s var(--ease) both;pointer-events:none}
+.light-sweep{z-index:4;background:linear-gradient(112deg,transparent 43%,#fff8 50%,transparent 57%)}
+.sparkle{z-index:5;text-shadow:0 2px 8px #f5ffb9}
+.primary{box-shadow:0 10px 20px -12px #171a1655}
+@keyframes studio-focus{0%,28%{transform:scale(1.22)}65%,100%{transform:scale(1.12)}}
+@keyframes magic-halo{0%,23%{opacity:0;transform:scale(.66)}39%{opacity:.95;transform:scale(1.2)}67%,100%{opacity:0;transform:scale(1.5)}}
+@media(max-width:350px){.creative-card{top:19%}.source-card{top:27%}}
+@media(prefers-reduced-motion:reduce){.magic-halo{opacity:0}.creative-image .product-photo-creative{transform:scale(1.12)}}
