@@ -1,0 +1,47 @@
+name: TESOT V3 Photo Asset
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/intro-photo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Import licensed photograph
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/tesot
+          curl --fail --location --max-time 45 'https://images.pexels.com/photos/22434773/pexels-photo-22434773/free-photo-of-brown-bag-on-white-background.jpeg?auto=compress&dpr=1&h=750&w=1260' -o "$RUNNER_TEMP/tesot-original.jpg"
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          (async()=>{
+            const input=process.env.RUNNER_TEMP+'/tesot-original.jpg';
+            const meta=await sharp(input).metadata();
+            if(meta.width<300||meta.height<300)throw Error('Asset too small');
+            await sharp(input).rotate().resize({width:720,height:850,fit:'inside',withoutEnlargement:true}).webp({quality:85}).toFile('public/tesot/product.webp');
+            const output=fs.readFileSync('public/tesot/product.webp');
+            const info=await sharp(output).metadata();
+            fs.writeFileSync('public/tesot/product-provenance.json', JSON.stringify({source:'https://www.pexels.com/photo/brown-bag-on-white-background-22434773/',photographer:'Muneeb Malhotra',license:'https://www.pexels.com/license/',sourceSha256:crypto.createHash('sha256').update(fs.readFileSync(input)).digest('hex'),assetSha256:crypto.createHash('sha256').update(output).digest('hex'),width:info.width,height:info.height,bytes:output.length,transformation:'Resize and WebP encode; same image used in both CSS scenes'},null,2)+'\n');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Commit verified local assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/tesot/product.webp public/tesot/product-provenance.json
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: licensed TESOT intro product photograph"
+            git push origin HEAD:main
+          fi
