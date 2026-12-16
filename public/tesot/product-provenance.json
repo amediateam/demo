@@ -1,0 +1,11 @@
+{
+  "source": "https://www.pexels.com/photo/brown-bag-on-white-background-22434773/",
+  "photographer": "Muneeb Malhotra",
+  "license": "https://www.pexels.com/license/",
+  "sourceSha256": "efcd5b5df47da94fa14f226bbf25cbb8c6b1c142e1adde402d69e73ee51d0103",
+  "assetSha256": "bebf387a85a37dfdfa363f353aca7268b19df7eb696da1463ed17b9ce31b8a7f",
+  "width": 530,
+  "height": 750,
+  "bytes": 14338,
+  "transformation": "Resize and WebP encode; same image used in both CSS scenes"
+}
