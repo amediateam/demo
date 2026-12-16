@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
+import Image from "next/image";
+
+const PRODUCT_IMAGE = "/tesot/product.webp";
 
 type Lang = "uz" | "ru";
 const copy = {
@@ -8,19 +11,8 @@ const copy = {
   ru: { eyebrow: "ПРОДАЖИ С AI", title: ["Товар ваш.", "Продавать легко."], desc: "Загрузите фото. AI поможет подготовить рекламу и продающую страницу.", start: "Начать продавать", free: "Первый товар — без подписки", demo: "Демо-сценарий", photo: "Фото товара", ad: "AI-реклама", order: "Пример заказа", pay: "249 000 сум", next: "Что продаём?", back: "Назад", upload: "Загрузить фото", link: "Ссылка на товар", hint: "Прототип: AI и платежи не подключены.", valid: "Ссылка принята", invalid: "Введите корректную ссылку", accept: "Подтвердить", replay: "Повторить анимацию", stages: ["Товар", "Реклама", "Заказ"], creative: "Реклама, подготовленная AI", fee: "Комиссия с продажи", imageReady: "Фото выбрано" }
 };
 
-function Bag({ id }: { id: string }) {
-  return <svg viewBox="0 0 180 180" aria-hidden="true" className="bag">
-    <defs>
-      <linearGradient id={id+"body"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#C9A67C"/><stop offset="1" stopColor="#8D6446"/></linearGradient>
-      <linearGradient id={id+"flap"} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#E5C9A5"/><stop offset="1" stopColor="#B89065"/></linearGradient>
-    </defs>
-    <ellipse cx="90" cy="154" rx="61" ry="10" fill="#5B4530" opacity=".14"/>
-    <path d="M61 68V46c0-39 58-39 58 0v22" fill="none" stroke="#98724E" strokeWidth="9" strokeLinecap="round"/>
-    <path d="M42 58h96l12 79q1 13-13 13H43q-14 0-13-13Z" fill={"url(#"+id+"body)"}/>
-    <path d="M42 58h96l-6 40q-4 15-42 19-38-4-42-19Z" fill={"url(#"+id+"flap)"}/>
-    <path d="M43 65h94M37 139h106" stroke="#F4DEBF" opacity=".55" strokeDasharray="2 3" fill="none"/>
-    <rect x="80" y="98" width="20" height="19" rx="4" fill="#D8B975"/><rect x="85" y="103" width="10" height="9" rx="2" fill="#A37C41"/>
-  </svg>;
+function ProductPhoto({ scene }: { scene: "source" | "creative" }) {
+  return <Image src={PRODUCT_IMAGE} alt="" fill unoptimized loading="eager" sizes="(max-width: 480px) 55vw, 240px" className={"product-photo product-photo-"+scene} data-product-id="tesot-demo-bag-01"/>;
 }
 
 export default function Home() {
@@ -50,10 +42,10 @@ export default function Home() {
       <section className="hero" aria-label={t.demo}>
         <div className="hero-top"><span className="demo-label"><span className="demo-dot"/>{t.demo}</span><button type="button" className="replay" aria-label={t.replay} title={t.replay} onClick={()=>setReplay(n=>n+1)}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></button></div>
         <div className="scene" key={replay} data-replay={replay}>
-        <div className="glow"/><div className="light-sweep"/>
+        <div className="glow"/><div className="light-sweep"/><div className="magic-halo" aria-hidden="true"/>
         <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-        <div className="source-card"><div className="source-image"><Bag id="source"/></div><div className="mini-label">{t.photo}</div></div>
-        <div className="creative-card" aria-label={t.creative}><div className="creative-top"><span className="ai-tag">✦ AI</span><span className="creative-dots">•••</span></div><div className="creative-image"><div className="studio-halo"/><Bag id="creative"/><span className="studio-caption" aria-hidden="true">MILANO<br/>COLLECTION</span></div><div className="creative-bottom"><strong>Milano</strong><span>{t.pay}</span></div></div>
+        <div className="source-card"><div className="source-image"><ProductPhoto scene="source"/><span className="photo-frame" aria-hidden="true"/></div><div className="mini-label">{t.photo}</div></div>
+        <div className="creative-card" aria-label={t.creative}><div className="creative-top"><span className="ai-tag">✦ AI</span><span className="creative-dots">•••</span></div><div className="creative-image"><div className="studio-halo"/><ProductPhoto scene="creative"/><span className="studio-light" aria-hidden="true"/><span className="studio-caption" aria-hidden="true">STUDIO<br/>01</span></div><div className="creative-bottom"><strong>Milano</strong><span>{t.pay}</span></div></div>
         <div className="sale-card"><span className="sale-check"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span><small>{t.order}</small><b>{t.pay}</b></span></div>
         <div className="sparkle s1">✦</div><div className="sparkle s2">✧</div>
         </div>
