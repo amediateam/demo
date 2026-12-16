@@ -33,12 +33,17 @@ jobs:
           (async () => {
             const browser = await chromium.launch({headless:true});
             const results = [];
-            for (const width of [320, 390, 768]) {
+            for (const width of [320, 360, 390, 430, 768]) {
               const page = await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
               const errors = [];
               page.on('pageerror', e => errors.push(e.message));
               await page.goto('http://127.0.0.1:3000/');
               await page.getByRole('heading',{name:/Mahsulot sizdan/}).waitFor();
+              assert.equal(await page.locator('.source-card').evaluate(el=>getComputedStyle(el).animationName),'none');
+              assert.equal(await page.locator('.sale-card').evaluate(el=>getComputedStyle(el).opacity),'1');
+              assert.equal(await page.locator('.stage').count(),3);
+              await page.getByRole('button',{name:/Animatsiyani qayta/}).click();
+              assert.equal(await page.locator('.scene').getAttribute('data-replay'),'1');
               assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
               await page.screenshot({path:'evidence/intro-uz-'+width+'.png',fullPage:true});
               await page.getByRole('button',{name:'RU',exact:true}).click();
@@ -47,6 +52,10 @@ jobs:
               await page.screenshot({path:'evidence/intro-ru-'+width+'.png',fullPage:true});
               await page.getByRole('button',{name:/Начать продавать/}).click();
               await page.getByRole('heading',{name:'Что продаём?'}).waitFor();
+              await page.waitForFunction(()=>document.activeElement?.tagName==='H1');
+              await page.locator('input[type=file]').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
+              await page.locator('.upload img').waitFor();
+              assert.equal(await page.getByRole('status').textContent(),'Фото выбрано');
               await page.locator('#product-url').fill('invalid');
               await page.getByRole('button',{name:/Подтвердить/}).click();
               assert.equal(await page.getByRole('status').textContent(),'Введите корректную ссылку');
@@ -56,9 +65,29 @@ jobs:
               await page.getByRole('button',{name:/Назад/}).click();
               await page.getByRole('heading',{name:/Товар ваш/}).waitFor();
               assert.deepEqual(errors,[]);
-              results.push({width,status:'PASS',checks:['UZ','RU','no horizontal overflow','CTA','invalid URL','valid URL','back','no pageerror']});
+              results.push({width,status:'PASS',checks:['UZ','RU','no horizontal overflow','CTA','invalid URL','valid URL','back','no pageerror','reduced motion','final order visible','three stages','replay','heading focus','photo upload']});
               await page.close();
             }
+            const motion = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'no-preference'});
+            await motion.goto('http://127.0.0.1:3000/');
+            await motion.getByRole('heading',{name:/Mahsulot sizdan/}).waitFor();
+            await motion.getByRole('button',{name:/Animatsiyani qayta/}).click();
+            async function frame(ms) {
+              return motion.evaluate(ms => {
+                for (const a of document.querySelector('.hero').getAnimations({subtree:true})) { a.pause(); a.currentTime=ms; }
+                return ['source-card','creative-card','sale-card'].map(c=>Number(getComputedStyle(document.querySelector('.'+c)).opacity));
+              }, ms);
+            }
+            let a = await frame(650); assert(a[0]>.9 && a[1]<.1 && a[2]<.1, JSON.stringify(a));
+            await motion.screenshot({path:'evidence/motion-0650.png'});
+            a=await frame(2100); assert(a[0]>.9 && a[1]>.9 && a[2]<.1,JSON.stringify(a));
+            await motion.screenshot({path:'evidence/motion-2100.png'});
+            a=await frame(3600); assert(a.every(x=>x>.9),JSON.stringify(a));
+            await motion.screenshot({path:'evidence/motion-3600.png'});
+            await motion.getByRole('button',{name:/Animatsiyani qayta/}).click();
+            assert.equal(await motion.locator('.scene').getAttribute('data-replay'),'2');
+            results.push({width:390,status:'PASS',checks:['source phase','creative phase','order phase','replay resets scene']});
+            await motion.close();
             await browser.close();
             require('node:fs').writeFileSync('evidence/qa.json',JSON.stringify(results,null,2));
           })().catch(e=>{console.error(e);process.exit(1)});
