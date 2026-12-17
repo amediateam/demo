@@ -8,8 +8,8 @@ const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",
 const MAX=10*1024*1024;
 const accepted=["image/jpeg","image/png","image/webp"];
 const text={
- uz:{back:"Orqaga",step:"01 / 06",title:"Nima sotamiz?",desc:"Mahsulot rasmini yoki havolasini qo‘shing.",gallery:"Galereya",camera:"Kamera",upload:"Rasm yuklash",drop:"Rasmni shu yerga tashlang",formats:"JPG, PNG, WebP · 10 MB gacha",remove:"O‘chirish",change:"Almashtirish",or:"yoki",url:"Mahsulot havolasi",confirm:"Tasdiqlash",next:"Davom etish",ready:"Rasm tanlandi",valid:"Havola qabul qilindi",invalid:"To‘g‘ri havola kiriting",type:"JPG, PNG yoki WebP faylini tanlang",size:"Fayl 10 MB dan oshmasligi kerak",decode:"Rasmni ochib bo‘lmadi",required:"Rasm yoki havola qo‘shing",hint:"Prototip: AI va to‘lovlar ulanmagan.",saved:"Qoralama qurilmada saqlandi",saving:"Saqlanmoqda…",storage:"Qoralama faqat shu seansda mavjud",clear:"Qoralamani tozalash",editor:"Mahsulotni tekshiring",editorHint:"AI ulanmagan. Ma’lumotlarni qo‘lda kiriting.",name:"Mahsulot nomi",description:"Tavsif",price:"Narx (so‘m)",source:"Mahsulot manbasi",free:"Birinchi mahsulot — obunasiz",fee:"Sotuvdan komissiya olinadi",loading:"Rasm tekshirilmoqda…",cost:"Tannarx (so‘m, ixtiyoriy)",stock:"Mavjudligi",available:"Sotuvda bor",unavailable:"Sotuvda yo‘q",profit:"Yalpi foyda",margin:"Marja",profitHint:"Komissiya va reklama xarajatlarisiz",profitMissing:"Foydani hisoblash uchun narx va tannarxni kiriting",review:"Mahsulotni saqlash",nameError:"Mahsulot nomini kiriting",priceError:"Narx noldan katta bo‘lishi kerak",reviewed:"Ma’lumotlar tekshirildi. Keyingi bosqich — reklama materiallari (hali ulanmagan).",manual:"Qo‘lda tahrirlash",negative:"Tannarx narxdan yuqori"},
- ru:{back:"Назад",step:"01 / 06",title:"Что продаём?",desc:"Добавьте фото товара или ссылку на него.",gallery:"Галерея",camera:"Камера",upload:"Загрузить фото",drop:"Перетащите фото сюда",formats:"JPG, PNG, WebP · до 10 МБ",remove:"Удалить",change:"Заменить",or:"или",url:"Ссылка на товар",confirm:"Подтвердить",next:"Продолжить",ready:"Фото выбрано",valid:"Ссылка принята",invalid:"Введите корректную ссылку",type:"Выберите файл JPG, PNG или WebP",size:"Размер файла не должен превышать 10 МБ",decode:"Не удалось открыть изображение",required:"Добавьте фото или ссылку",hint:"Прототип: AI и платежи не подключены.",saved:"Черновик сохранён на устройстве",saving:"Сохранение…",storage:"Черновик доступен только в этом сеансе",clear:"Очистить черновик",editor:"Проверьте товар",editorHint:"AI не подключён. Заполните данные вручную.",name:"Название товара",description:"Описание",price:"Цена (сум)",source:"Источник товара",free:"Первый товар — без подписки",fee:"Комиссия с продажи",loading:"Проверяем изображение…",cost:"Себестоимость (сум, необязательно)",stock:"Наличие",available:"В наличии",unavailable:"Нет в наличии",profit:"Валовая прибыль",margin:"Маржа",profitHint:"Без учёта комиссий и расходов на рекламу",profitMissing:"Укажите цену и себестоимость для расчёта прибыли",review:"Сохранить товар",nameError:"Введите название товара",priceError:"Цена должна быть больше нуля",reviewed:"Данные проверены. Следующий этап — рекламные материалы (пока не подключён).",manual:"Ручное редактирование",negative:"Себестоимость выше цены"}
+ uz:{back:"Orqaga",step:"01 / 06",title:"Nima sotamiz?",desc:"Mahsulot rasmini yoki havolasini qo‘shing.",gallery:"Galereya",camera:"Kamera",upload:"Rasm yuklash",drop:"Rasmni shu yerga tashlang",formats:"JPG, PNG, WebP · 10 MB gacha",remove:"O‘chirish",change:"Almashtirish",or:"yoki",url:"Mahsulot havolasi",confirm:"Tasdiqlash",next:"Davom etish",ready:"Rasm tanlandi",valid:"Havola qabul qilindi",invalid:"To‘g‘ri havola kiriting",type:"JPG, PNG yoki WebP faylini tanlang",size:"Fayl 10 MB dan oshmasligi kerak",decode:"Rasmni ochib bo‘lmadi",required:"Rasm yoki havola qo‘shing",hint:"Prototip: AI va to‘lovlar ulanmagan.",saved:"Qoralama qurilmada saqlandi",saving:"Saqlanmoqda…",storage:"Qoralama faqat shu seansda mavjud",clear:"Qoralamani tozalash",editor:"Mahsulotni tekshiring",editorHint:"AI ulanmagan. Ma’lumotlarni qo‘lda kiriting.",name:"Mahsulot nomi",description:"Tavsif",price:"Narx (so‘m)",source:"Mahsulot manbasi",free:"Birinchi mahsulot — obunasiz",fee:"Sotuvdan komissiya olinadi",loading:"Rasm tekshirilmoqda…",cost:"Tannarx (so‘m, ixtiyoriy)",stock:"Mavjudligi",available:"Sotuvda bor",unavailable:"Sotuvda yo‘q",profit:"Yalpi foyda",margin:"Marja",profitHint:"Komissiya va reklama xarajatlarisiz",profitMissing:"Foydani hisoblash uchun narx va tannarxni kiriting",review:"Mahsulotni saqlash",nameError:"Mahsulot nomini kiriting",priceError:"Narx noldan katta bo‘lishi kerak",reviewed:"Ma’lumotlar tekshirildi. Keyingi bosqich — reklama materiallari (hali ulanmagan).",manual:"Qo‘lda tahrirlash",negative:"Tannarx narxdan yuqori",details:"Mahsulot haqida",economics:"Narx va foyda",currency:"UZS",costError:"Tannarx manfiy bo‘lmagan butun son bo‘lishi kerak",priceFormat:"Narx musbat butun son bo‘lishi kerak",creativeTitle:"Reklama studiyasi",creativeHint:"Mahsulot tayyor. AI generatsiyasi hali ulanmagan.",creativeNext:"Reklama studiyasiga o‘tish",original:"Asl rasm",noPhoto:"Rasm qo‘shilmagan",creativeEmpty:"Reklama yaratish keyingi bosqichda mavjud bo‘ladi.",savedReview:"Ma’lumotlar tekshirildi. Keyingi bosqich — reklama materiallari (AI hali ulanmagan).",storagePending:"Qoralama saqlanmoqda",photoError:"Rasm yuklashda xato"},
+ ru:{back:"Назад",step:"01 / 06",title:"Что продаём?",desc:"Добавьте фото товара или ссылку на него.",gallery:"Галерея",camera:"Камера",upload:"Загрузить фото",drop:"Перетащите фото сюда",formats:"JPG, PNG, WebP · до 10 МБ",remove:"Удалить",change:"Заменить",or:"или",url:"Ссылка на товар",confirm:"Подтвердить",next:"Продолжить",ready:"Фото выбрано",valid:"Ссылка принята",invalid:"Введите корректную ссылку",type:"Выберите файл JPG, PNG или WebP",size:"Размер файла не должен превышать 10 МБ",decode:"Не удалось открыть изображение",required:"Добавьте фото или ссылку",hint:"Прототип: AI и платежи не подключены.",saved:"Черновик сохранён на устройстве",saving:"Сохранение…",storage:"Черновик доступен только в этом сеансе",clear:"Очистить черновик",editor:"Проверьте товар",editorHint:"AI не подключён. Заполните данные вручную.",name:"Название товара",description:"Описание",price:"Цена (сум)",source:"Источник товара",free:"Первый товар — без подписки",fee:"Комиссия с продажи",loading:"Проверяем изображение…",cost:"Себестоимость (сум, необязательно)",stock:"Наличие",available:"В наличии",unavailable:"Нет в наличии",profit:"Валовая прибыль",margin:"Маржа",profitHint:"Без учёта комиссий и расходов на рекламу",profitMissing:"Укажите цену и себестоимость для расчёта прибыли",review:"Сохранить товар",nameError:"Введите название товара",priceError:"Цена должна быть больше нуля",reviewed:"Данные проверены. Следующий этап — рекламные материалы (пока не подключён).",manual:"Ручное редактирование",negative:"Себестоимость выше цены",details:"О товаре",economics:"Цена и прибыль",currency:"UZS",costError:"Себестоимость должна быть целым неотрицательным числом",priceFormat:"Цена должна быть целым положительным числом",creativeTitle:"Студия рекламы",creativeHint:"Товар подготовлен. AI-генерация пока не подключена.",creativeNext:"Перейти в Creative Studio",original:"Исходное фото",noPhoto:"Фото не добавлено",creativeEmpty:"Создание рекламных материалов — следующий этап.",savedReview:"Данные проверены. Следующий этап — рекламные материалы (AI пока не подключён).",storagePending:"Черновик сохраняется",photoError:"Ошибка загрузки фото"}
 };
 type Message="ready"|"valid"|"invalid"|"type"|"size"|"decode"|"required"|"loading";
 let dbPromise:Promise<IDBDatabase>|undefined;
@@ -42,7 +42,8 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  const t=text[lang];
  const [draft,setDraft]=useState<Draft>(empty);
  const [editor,setEditor]=useState(false);
- const [review,setReview]=useState<"nameError"|"priceError"|"reviewed"|null>(null);
+ const [creative,setCreative]=useState(false);
+ const [review,setReview]=useState<"nameError"|"priceError"|"priceFormat"|"costError"|"reviewed"|null>(null);
  const [message,setMessage]=useState<Message|null>(null);
  const [drag,setDrag]=useState(false);
  const [storage,setStorage]=useState<"loading"|"saving"|"saved"|"storage">("loading");
@@ -53,12 +54,12 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  const editorFocus=useRef(false);
  useEffect(()=>{mounted.current=true;let alive=true;readDraft().then(d=>{if(alive&&revision.current===0)setDraft(d);}).catch(()=>{if(alive)setStorage("storage");}).finally(()=>{if(alive)setHydrated(true);});return()=>{alive=false;mounted.current=false;fileRevision.current++;};},[]);
  useEffect(()=>{if(!hydrated)return;let alive=true;const generation=revision.current;setStorage("saving");saveDraft(draft).then(()=>{if(alive&&revision.current===generation)setStorage("saved");}).catch(()=>{if(alive&&revision.current===generation)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
- useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,titleRef]);
+ useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,creative,titleRef]);
  function edit(patch:Partial<Draft>){setReview(null);revision.current++;setStorage("saving");setDraft(d=>({...d,...patch}));}
  function pick(camera:boolean){const el=input.current;if(!el)return;if(camera)el.setAttribute("capture","environment");else el.removeAttribute("capture");el.click();}
  async function take(file?:File){
    if(!file)return;
-   const id=++fileRevision.current;revision.current++;setMessage(null);
+   const id=++fileRevision.current;setMessage(null);
    if(!accepted.includes(file.type)){setBusy(false);setMessage("type");return;}
    if(file.size>MAX){setBusy(false);setMessage("size");return;}
    setBusy(true);setMessage("loading");
@@ -70,28 +71,59 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  function drop(e:DragEvent<HTMLDivElement>){e.preventDefault();setDrag(false);void take(e.dataTransfer.files[0]);}
  function clearPhoto(){fileRevision.current++;setBusy(false);edit({photo:"",filename:""});setMessage(null);}
  function confirm(){setMessage(validURL(draft.url)?"valid":"invalid");}
- function next(){if(busy)return;if(draft.url.trim()&&!validURL(draft.url)){setMessage("invalid");return;}if(!draft.photo&&!validURL(draft.url)){setMessage("required");return;}editorFocus.current=true;setEditor(true);setMessage(null);}
- function clear(){fileRevision.current++;setBusy(false);edit(empty);setMessage(null);}
- const price=Number(draft.price),cost=Number(draft.cost);
- const canCalculate=price>0&&draft.cost!==""&&Number.isFinite(cost)&&cost>=0;
+ function next(){if(busy||!hydrated)return;if(draft.url.trim()&&!validURL(draft.url)){setMessage("invalid");return;}if(!draft.photo&&!validURL(draft.url)){setMessage("required");return;}editorFocus.current=true;setEditor(true);setMessage(null);}
+ function clear(){fileRevision.current++;setBusy(false);setCreative(false);edit(empty);setMessage(null);}
+ function amount(raw:string):number|null {
+   const cleaned=raw.trim().replace(/[ \u00a0\u202f]/g,"");
+   if(!/^\d{1,12}$/.test(cleaned))return null;
+   const n=Number(cleaned);return Number.isSafeInteger(n)?n:null;
+ }
+ const parsedPrice=amount(draft.price),parsedCost=amount(draft.cost);
+ const price=parsedPrice??0,cost=parsedCost??0;
+ const canCalculate=parsedPrice!==null&&price>0&&parsedCost!==null;
  const gross=price-cost;
  const money=(n:number)=>new Intl.NumberFormat(lang==="uz"?"uz-UZ":"ru-RU",{maximumFractionDigits:0}).format(n);
- function reviewProduct(){if(!draft.title.trim()){setReview("nameError");document.getElementById("draft-name")?.focus();return;}if(!Number.isFinite(price)||price<=0){setReview("priceError");document.getElementById("draft-price")?.focus();return;}setReview("reviewed");}
+ const priceInvalid=review==="priceError"||review==="priceFormat"||(draft.price!==""&&parsedPrice===null);
+ const costInvalid=review==="costError"||(draft.cost!==""&&parsedCost===null);
+ function reviewProduct(){
+   if(busy)return;
+   if(!draft.title.trim()){setReview("nameError");document.getElementById("draft-name")?.focus();return;}
+   if(parsedPrice===null||price<=0){setReview(draft.price&&parsedPrice===null?"priceFormat":"priceError");document.getElementById("draft-price")?.focus();return;}
+   if(draft.cost!==""&&parsedCost===null){setReview("costError");document.getElementById("draft-cost")?.focus();return;}
+   setReview("reviewed");
+ }
+ function openCreative(){if(review!=="reviewed"||busy||storage==="saving"||storage==="loading")return;editorFocus.current=true;setCreative(true);}
  const status=message?t[message]:draft.photo?t.ready:t.hint;
- return <section className="entry add-product screen-enter" data-screen={editor?"editor":"add-product"}>
- <div className="entry-nav"><Button className="back" type="button" onClick={()=>{if(editor){editorFocus.current=true;setEditor(false);}else back();}}>← {t.back}</Button><span>{editor?"02 / 06":t.step}</span></div>
- <div className="entry-heading"><h1 ref={titleRef} tabIndex={-1}>{editor?t.editor:t.title}</h1><p>{editor?t.editorHint:t.desc}</p></div>
- {editor?<div className="editor-fields product-editor-v1"><span className="manual-tag">{t.manual}</span>
-   {draft.photo&&<div className="editor-photo"><img src={draft.photo} alt={t.ready}/></div>}
+ return <section className="entry add-product screen-enter" data-screen={creative?"creative":editor?"editor":"add-product"}>
+ <div className="entry-nav"><Button className="back" type="button" onClick={()=>{if(creative){editorFocus.current=true;setCreative(false);}else if(editor){editorFocus.current=true;setEditor(false);}else back();}}>← {t.back}</Button><span>{creative?"03 / 06":editor?"02 / 06":t.step}</span></div>
+ <div className="entry-heading"><h1 ref={titleRef} tabIndex={-1}>{creative?t.creativeTitle:editor?t.editor:t.title}</h1><p>{creative?t.creativeHint:editor?t.editorHint:t.desc}</p></div>
+ {creative?<div className="creative-handoff">
+   {draft.photo&&<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>}
+   <div className="creative-summary"><span className="manual-tag">{t.manual}</span><strong>{draft.title.trim()}</strong><span>{money(price)} {t.currency}</span><small>{draft.stock==="available"?t.available:t.unavailable}</small></div>
    {draft.url&&<div className="editor-source"><strong>{t.source}</strong><span>{draft.url}</span></div>}
+   <p className="creative-empty">{t.creativeEmpty}</p>
+ </div>:editor?<div className="editor-fields product-editor-v1 product-editor-v2">
+   <div className="editor-media-card">
+     {draft.photo?<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>:<div className="editor-photo editor-no-photo"><Icon kind="gallery"/><small>{t.noPhoto}</small></div>}
+     <div className="editor-media-info"><span className="manual-tag">{t.manual}</span><strong>{draft.photo?t.original:t.upload}</strong><small>{draft.filename||t.formats}</small>
+       <div className="editor-media-actions"><Button type="button" className="photo-action" onClick={()=>pick(false)}>{draft.photo?t.change:t.gallery}</Button><Button type="button" className="photo-action icon-only" aria-label={t.camera} onClick={()=>pick(true)}><Icon kind="camera"/></Button></div>
+     </div>
+     <input ref={input} className="editor-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label={t.upload} tabIndex={-1} onChange={upload}/>
+   </div>
+   {message&&<p className="editor-upload-feedback" aria-live="polite">{t[message]}</p>}
+   {draft.url&&<div className="editor-source"><strong>{t.source}</strong><span>{draft.url}</span></div>}
+   <div className="editor-card"><h2>{t.details}</h2>
    <label htmlFor="draft-name">{t.name}</label><input id="draft-name" aria-invalid={review==="nameError"} value={draft.title} maxLength={120} onChange={e=>edit({title:e.target.value})}/>
    <label htmlFor="draft-description">{t.description}</label><textarea id="draft-description" value={draft.description} maxLength={2000} rows={3} onChange={e=>edit({description:e.target.value})}/>
-   <label htmlFor="draft-price">{t.price}</label><input id="draft-price" aria-invalid={review==="priceError"} type="text" inputMode="numeric" value={draft.price} onChange={e=>edit({price:e.target.value.replace(/[^0-9]/g,"").slice(0,12)})}/>
-   <label htmlFor="draft-cost">{t.cost}</label><input id="draft-cost" inputMode="numeric" value={draft.cost} onChange={e=>edit({cost:e.target.value.replace(/[^0-9]/g,"").slice(0,12)})}/>
-   <div className="profit-panel" data-negative={canCalculate&&gross<0}><div className="profit-row"><span>{t.profit}</span><strong data-profit>{canCalculate?money(gross):"—"}</strong></div><div className="profit-row"><span>{t.margin}</span><strong data-margin>{canCalculate?(gross/price*100).toFixed(1)+"%":"—"}</strong></div><small>{canCalculate?t.profitHint:t.profitMissing}</small>{canCalculate&&gross<0&&<small className="loss-note">{t.negative}</small>}</div>
-   <fieldset className="stock-field"><legend>{t.stock}</legend><div className="stock-options">{["available","unavailable"].map(value=><Button key={value} className="stock-option" type="button" aria-pressed={draft.stock===value} onClick={()=>edit({stock:value})}>{value==="available"?t.available:t.unavailable}</Button>)}</div></fieldset>
-   <Button className="primary editor-save" type="button" onClick={reviewProduct}>{t.review}<span><Icon kind="check"/></span></Button>
-   {review&&<p className={"editor-review"+(review==="reviewed"?"":" is-error")} role="status">{t[review]}</p>}
+   <small className="editor-count">{draft.description.length}/2000</small></div>
+   <div className="editor-card economics-card"><h2>{t.economics}</h2>
+   <div className="money-grid"><div><label htmlFor="draft-price">{t.price}</label><input id="draft-price" aria-invalid={priceInvalid} type="text" inputMode="numeric" value={draft.price} maxLength={20} onChange={e=>edit({price:e.target.value})}/></div>
+   <div><label htmlFor="draft-cost">{t.cost}</label><input id="draft-cost" aria-invalid={costInvalid} inputMode="numeric" value={draft.cost} maxLength={20} onChange={e=>edit({cost:e.target.value})}/></div></div>
+   <div className="profit-panel" data-negative={canCalculate&&gross<0}><div className="profit-row"><span>{t.profit}</span><strong data-profit>{canCalculate?money(gross):"—"}</strong></div><div className="profit-row"><span>{t.margin}</span><strong data-margin>{canCalculate?(gross/price*100).toFixed(1)+"%":"—"}</strong></div>{canCalculate&&<div className="profit-meter" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,gross/price*100))+"%"}}/></div>}<small>{canCalculate?t.profitHint:t.profitMissing}</small>{canCalculate&&gross<0&&<small className="loss-note">{t.negative}</small>}</div></div>
+   <fieldset className="stock-field editor-card"><legend>{t.stock}</legend><div className="stock-options">{["available","unavailable"].map(value=><Button key={value} className="stock-option" type="button" aria-pressed={draft.stock===value} onClick={()=>edit({stock:value})}>{value==="available"?t.available:t.unavailable}</Button>)}</div></fieldset>
+   <Button className="primary editor-save" type="button" disabled={busy} onClick={reviewProduct}>{t.review}<span><Icon kind="check"/></span></Button>
+   {review&&<p className={"editor-review"+(review==="reviewed"?"":" is-error")} role="status">{review==="reviewed"?t.savedReview:t[review]}</p>}
+   {review==="reviewed"&&<Button className="creative-next" type="button" disabled={busy||storage==="saving"||storage==="loading"} onClick={openCreative}>{t.creativeNext}<Icon kind="arrow"/></Button>}
  </div>:<>
  <div className={"upload product-drop"+(drag?" is-drag":"")} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}>
    {draft.photo?<><img src={draft.photo} alt={t.ready}/><span className="file-name">{draft.filename}</span></>:<><div className="upload-symbol"><Icon kind="gallery"/></div><strong>{t.upload}</strong><span className="drop-copy">{t.drop}</span><small>{t.formats}</small></>}
