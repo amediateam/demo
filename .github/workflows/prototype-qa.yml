@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'scripts/intro-v5.cjs'
       - 'public/tesot/**'
       - '.github/workflows/prototype-qa.yml'
   workflow_dispatch:
@@ -161,5 +162,69 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tesot-intro-v4-evidence
+          name: tesot-intro-v5-regression
           path: evidence/
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright @axe-core/playwright
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Cross-browser, motion and WCAG checks
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/tesot-v5.log 2>&1 &
+          for i in {1..45}; do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          node scripts/intro-v5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tesot-intro-v5-cross-browser
+          path: evidence-v5/
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false lighthouse playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Lighthouse mobile performance (3 runs)
+        shell: bash
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/tesot-lh.log 2>&1 &
+          for i in {1..45}; do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          mkdir -p evidence-lh
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for n in 1 2 3; do
+            ./node_modules/.bin/lighthouse http://127.0.0.1:3000/ --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="./evidence-lh/lighthouse-${n}.json" --only-categories=performance,accessibility,best-practices,seo
+          done
+          node <<'NODE'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const rows=[1,2,3].map(n=>{
+            const r=JSON.parse(fs.readFileSync('evidence-lh/lighthouse-'+n+'.json','utf8'));
+            assert(!r.runtimeError,JSON.stringify(r.runtimeError));
+            return {run:n,version:r.lighthouseVersion,scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','total-blocking-time','cumulative-layout-shift','speed-index'].map(k=>[k,r.audits[k].numericValue]))};
+          });
+          const median=(v)=>v.sort((a,b)=>a-b)[1];
+          const summary={runs:rows,medianScores:Object.fromEntries(Object.keys(rows[0].scores).map(k=>[k,median(rows.map(x=>x.scores[k]))])),medianMetrics:Object.fromEntries(Object.keys(rows[0].metrics).map(k=>[k,median(rows.map(x=>x.metrics[k]))]))};
+          fs.writeFileSync('evidence-lh/summary.json',JSON.stringify(summary,null,2));
+          console.log(JSON.stringify(summary));
+          assert(summary.medianScores.performance>=.9,'Performance score below 90');
+          assert(summary.medianScores.accessibility>=.95,'Accessibility score below 95');
+          assert(summary.medianMetrics['cumulative-layout-shift']<=.1,'CLS above 0.1');
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tesot-intro-v5-lighthouse
+          path: evidence-lh/
