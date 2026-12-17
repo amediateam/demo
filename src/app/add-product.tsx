@@ -1,0 +1,98 @@
+"use client";
+
+import {useEffect,useRef,useState,type ButtonHTMLAttributes,type ChangeEvent,type DragEvent,type RefObject,type ComponentType} from "react";
+
+type Lang="uz"|"ru";
+type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string};
+const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:""};
+const MAX=10*1024*1024;
+const accepted=["image/jpeg","image/png","image/webp"];
+const text={
+ uz:{back:"Orqaga",step:"01 / 06",title:"Nima sotamiz?",desc:"Mahsulot rasmini yoki havolasini qo‘shing.",gallery:"Galereya",camera:"Kamera",upload:"Rasm yuklash",drop:"Rasmni shu yerga tashlang",formats:"JPG, PNG, WebP · 10 MB gacha",remove:"O‘chirish",change:"Almashtirish",or:"yoki",url:"Mahsulot havolasi",confirm:"Tasdiqlash",next:"Davom etish",ready:"Rasm tanlandi",valid:"Havola qabul qilindi",invalid:"To‘g‘ri havola kiriting",type:"JPG, PNG yoki WebP faylini tanlang",size:"Fayl 10 MB dan oshmasligi kerak",decode:"Rasmni ochib bo‘lmadi",required:"Rasm yoki havola qo‘shing",hint:"Prototip: AI va to‘lovlar ulanmagan.",saved:"Qoralama qurilmada saqlandi",saving:"Saqlanmoqda…",storage:"Qoralama faqat shu seansda mavjud",clear:"Qoralamani tozalash",editor:"Mahsulotni tekshiring",editorHint:"AI ulanmagan. Ma’lumotlarni qo‘lda kiriting.",name:"Mahsulot nomi",description:"Tavsif",price:"Narx (so‘m)",source:"Mahsulot manbasi",free:"Birinchi mahsulot — obunasiz",fee:"Sotuvdan komissiya olinadi",loading:"Rasm tekshirilmoqda…"},
+ ru:{back:"Назад",step:"01 / 06",title:"Что продаём?",desc:"Добавьте фото товара или ссылку на него.",gallery:"Галерея",camera:"Камера",upload:"Загрузить фото",drop:"Перетащите фото сюда",formats:"JPG, PNG, WebP · до 10 МБ",remove:"Удалить",change:"Заменить",or:"или",url:"Ссылка на товар",confirm:"Подтвердить",next:"Продолжить",ready:"Фото выбрано",valid:"Ссылка принята",invalid:"Введите корректную ссылку",type:"Выберите файл JPG, PNG или WebP",size:"Размер файла не должен превышать 10 МБ",decode:"Не удалось открыть изображение",required:"Добавьте фото или ссылку",hint:"Прототип: AI и платежи не подключены.",saved:"Черновик сохранён на устройстве",saving:"Сохранение…",storage:"Черновик доступен только в этом сеансе",clear:"Очистить черновик",editor:"Проверьте товар",editorHint:"AI не подключён. Заполните данные вручную.",name:"Название товара",description:"Описание",price:"Цена (сум)",source:"Источник товара",free:"Первый товар — без подписки",fee:"Комиссия с продажи",loading:"Проверяем изображение…"}
+};
+type Message="ready"|"valid"|"invalid"|"type"|"size"|"decode"|"required"|"loading";
+let dbPromise:Promise<IDBDatabase>|undefined;
+function database(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open("tesot-draft-v1",1);
+   request.onupgradeneeded=()=>request.result.createObjectStore("drafts");
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error);
+   request.onblocked=()=>reject(new Error("Storage blocked"));
+ }).catch(e=>{dbPromise=undefined;throw e;}) as Promise<IDBDatabase>;
+ return dbPromise;
+}
+async function readDraft():Promise<Draft>{
+ const db=await database();
+ return new Promise((resolve,reject)=>{const req=db.transaction("drafts","readonly").objectStore("drafts").get("product");req.onsuccess=()=>{const raw=req.result;const safe={...empty};for(const k of Object.keys(empty) as (keyof Draft)[]){if(typeof raw?.[k]==="string")safe[k]=raw[k];}resolve(safe);};req.onerror=()=>reject(req.error);});
+}
+async function saveDraft(draft:Draft){
+ const db=await database();
+ return new Promise<void>((resolve,reject)=>{const tx=db.transaction("drafts","readwrite");tx.objectStore("drafts").put(draft,"product");tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+}
+function validURL(raw:string){
+ try{const u=new URL(raw.trim());return ["https:","http:"].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}
+}
+function fileData(file:File){return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file);});}
+function Icon({kind}:{kind:"camera"|"gallery"|"link"|"arrow"|"check"|"trash"}){
+ return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{kind==="camera"?<><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></>:kind==="gallery"?<><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></>:kind==="link"?<><path d="m10 13 4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0)"/></>:kind==="arrow"?<path d="M5 12h14m-6-6 6 6-6 6"/>:kind==="check"?<path d="m5 12 4 4 10-10"/>:<><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7"/></>}</svg>;
+}
+export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:()=>void;titleRef:RefObject<HTMLHeadingElement|null>;Button:ComponentType<ButtonHTMLAttributes<HTMLButtonElement>>}){
+ const t=text[lang];
+ const [draft,setDraft]=useState<Draft>(empty);
+ const [editor,setEditor]=useState(false);
+ const [message,setMessage]=useState<Message|null>(null);
+ const [drag,setDrag]=useState(false);
+ const [storage,setStorage]=useState<"loading"|"saving"|"saved"|"storage">("loading");
+ const [hydrated,setHydrated]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const input=useRef<HTMLInputElement>(null);
+ const revision=useRef(0), fileRevision=useRef(0), mounted=useRef(false);
+ const editorFocus=useRef(false);
+ useEffect(()=>{mounted.current=true;let alive=true;readDraft().then(d=>{if(alive&&revision.current===0)setDraft(d);}).catch(()=>{if(alive)setStorage("storage");}).finally(()=>{if(alive)setHydrated(true);});return()=>{alive=false;mounted.current=false;fileRevision.current++;};},[]);
+ useEffect(()=>{if(!hydrated)return;let alive=true;setStorage("saving");saveDraft(draft).then(()=>{if(alive)setStorage("saved");}).catch(()=>{if(alive)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
+ useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,titleRef]);
+ function edit(patch:Partial<Draft>){revision.current++;setDraft(d=>({...d,...patch}));}
+ function pick(camera:boolean){const el=input.current;if(!el)return;if(camera)el.setAttribute("capture","environment");else el.removeAttribute("capture");el.click();}
+ async function take(file?:File){
+   if(!file)return;
+   const id=++fileRevision.current;revision.current++;setMessage(null);
+   if(!accepted.includes(file.type)){setBusy(false);setMessage("type");return;}
+   if(file.size>MAX){setBusy(false);setMessage("size");return;}
+   setBusy(true);setMessage("loading");
+   try{const data=await fileData(file);const img=new window.Image();img.src=data;await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error();if(!mounted.current||id!==fileRevision.current)return;edit({photo:data,filename:file.name});setMessage("ready");}
+   catch{if(mounted.current&&id===fileRevision.current)setMessage("decode");}
+   finally{if(mounted.current&&id===fileRevision.current)setBusy(false);}
+ }
+ function upload(e:ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];e.target.value="";void take(file);}
+ function drop(e:DragEvent<HTMLDivElement>){e.preventDefault();setDrag(false);void take(e.dataTransfer.files[0]);}
+ function clearPhoto(){fileRevision.current++;setBusy(false);edit({photo:"",filename:""});setMessage(null);}
+ function confirm(){setMessage(validURL(draft.url)?"valid":"invalid");}
+ function next(){if(busy)return;if(draft.url.trim()&&!validURL(draft.url)){setMessage("invalid");return;}if(!draft.photo&&!validURL(draft.url)){setMessage("required");return;}editorFocus.current=true;setEditor(true);setMessage(null);}
+ function clear(){fileRevision.current++;setBusy(false);edit(empty);setMessage(null);}
+ const status=message?t[message]:draft.photo?t.ready:t.hint;
+ return <section className="entry add-product screen-enter" data-screen={editor?"editor":"add-product"}>
+ <div className="entry-nav"><Button className="back" type="button" onClick={()=>{if(editor){editorFocus.current=true;setEditor(false);}else back();}}>← {t.back}</Button><span>{editor?"02 / 06":t.step}</span></div>
+ <div className="entry-heading"><h1 ref={titleRef} tabIndex={-1}>{editor?t.editor:t.title}</h1><p>{editor?t.editorHint:t.desc}</p></div>
+ {editor?<div className="editor-fields">
+   {draft.photo&&<div className="editor-photo"><img src={draft.photo} alt={t.ready}/></div>}
+   {draft.url&&<div className="editor-source"><strong>{t.source}</strong><span>{draft.url}</span></div>}
+   <label htmlFor="draft-name">{t.name}</label><input id="draft-name" value={draft.title} maxLength={120} onChange={e=>edit({title:e.target.value})}/>
+   <label htmlFor="draft-description">{t.description}</label><textarea id="draft-description" value={draft.description} maxLength={2000} rows={3} onChange={e=>edit({description:e.target.value})}/>
+   <label htmlFor="draft-price">{t.price}</label><input id="draft-price" type="text" inputMode="numeric" value={draft.price} onChange={e=>edit({price:e.target.value.replace(/[^0-9]/g,"").slice(0,12)})}/>
+ </div>:<>
+ <div className={"upload product-drop"+(drag?" is-drag":"")} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}>
+   {draft.photo?<><img src={draft.photo} alt={t.ready}/><span className="file-name">{draft.filename}</span></>:<><div className="upload-symbol"><Icon kind="gallery"/></div><strong>{t.upload}</strong><span className="drop-copy">{t.drop}</span><small>{t.formats}</small></>}
+   <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label={t.upload} tabIndex={-1} onChange={upload}/>
+ </div>
+ <div className="photo-actions"><Button type="button" className="photo-action" onClick={()=>pick(false)}><Icon kind="gallery"/>{draft.photo?t.change:t.gallery}</Button><Button type="button" className="photo-action" onClick={()=>pick(true)}><Icon kind="camera"/>{t.camera}</Button>{draft.photo&&<Button type="button" className="photo-action icon-only" aria-label={t.remove} onClick={clearPhoto}><Icon kind="trash"/></Button>}</div>
+ <div className="entry-or"><span/>{t.or}<span/></div>
+ <div className="link-box"><label className="link-label" htmlFor="product-url">{t.url}</label><div className="url-row"><Icon kind="link"/><input id="product-url" type="url" inputMode="url" autoComplete="url" value={draft.url} maxLength={2048} aria-invalid={message==="invalid"} onChange={e=>{edit({url:e.target.value});setMessage(null);}} placeholder="https://..."/><Button type="button" className="link-confirm" aria-label={t.confirm} onClick={confirm}><Icon kind="check"/></Button></div></div>
+ <p role="status" className={"entry-status"+(["invalid","type","size","decode","required"].includes(message||"")?" is-error":"")}>{status}</p>
+ <Button type="button" className="primary entry-continue" disabled={busy} onClick={next}>{t.next}<span><Icon kind="arrow"/></span></Button>
+ <div className="entry-plan"><span>{t.free}</span><small>{t.fee}</small></div>
+ </>}
+ <div className="draft-footer"><small data-storage={storage}>{storage==="loading"?t.saving:t[storage]}</small>{(draft.photo||draft.url||draft.title||draft.description||draft.price)&&<Button type="button" className="clear-draft" onClick={clear}>{t.clear}</Button>}</div>
+ </section>;
+}
