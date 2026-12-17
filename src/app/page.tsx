@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, type ChangeEvent, type PointerEvent, type MouseEvent, type ButtonHTMLAttributes } from "react";
+import { useState, useRef, useEffect, type PointerEvent, type MouseEvent, type ButtonHTMLAttributes } from "react";
 import Image from "next/image";
+import AddProduct from "./add-product";
 
 const PRODUCT_IMAGE = "/tesot/product.webp";
 
@@ -66,21 +67,7 @@ export default function Home() {
   function navigate(next: boolean) { pendingFocus.current = true; setEntered(next); }
   useEffect(() => { if (!pendingFocus.current) return; pendingFocus.current=false; titleRef.current?.focus({preventScroll:true}); window.scrollTo(0,0); }, [entered]);
   useEffect(() => { document.documentElement.lang=lang; }, [lang]);
-  const [photo, setPhoto] = useState("");
-  const [url, setUrl] = useState("");
-  const [message, setMessage] = useState<"" | "valid" | "invalid">("");
   const t = copy[lang];
-  function upload(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => { setPhoto(String(reader.result)); setMessage(""); };
-    reader.readAsDataURL(file);
-  }
-  function accept() {
-    try { const parsed = new URL(url); if (!["https:", "http:"].includes(parsed.protocol)) throw Error(); setMessage("valid"); }
-    catch { setMessage("invalid"); }
-  }
   return <main className="tesot" lang={lang}>
     <header className="top"><span className="wordmark">tesot<span>.</span></span><div className="languages" role="group" aria-label={lang==="uz"?"Til":"Язык"}>{(["uz","ru"] as Lang[]).map(l => <PressButton key={l} type="button" aria-pressed={lang===l} onClick={()=>setLang(l)}>{l.toUpperCase()}</PressButton>)}</div></header>
     {!entered ? <>
@@ -98,6 +85,6 @@ export default function Home() {
       </section>
       <section className="intro-copy"><div className="eyebrow"><span/> {t.eyebrow}</div><h1 ref={titleRef} tabIndex={-1}>{t.title[0]}<br/><span>{t.title[1]}</span></h1><p>{t.desc}</p></section>
       <footer className="actions"><PressButton className="primary" type="button" onClick={()=>navigate(true)}>{t.start}<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span></PressButton><p className="free-note"><span>✦</span> {t.free}<span className="fee-note">{t.fee}</span></p></footer>
-    </> : <section className="entry screen-enter"><PressButton type="button" className="back" onClick={()=>navigate(false)}>← {t.back}</PressButton><h1 ref={titleRef} tabIndex={-1}>{t.next}</h1><label className="upload">{photo ? <img src={photo} alt={t.photo}/> : <span>＋</span>}<strong>{t.upload}</strong><input type="file" accept="image/*" onChange={upload}/></label><label className="link-label" htmlFor="product-url">{t.link}</label><input id="product-url" type="url" value={url} onChange={e=>{setUrl(e.target.value);setMessage("");}} placeholder="https://..."/><PressButton className="primary" type="button" onClick={accept}>{t.accept}<span aria-hidden="true">↗</span></PressButton><p role="status">{message ? t[message] : photo ? t.imageReady : t.hint}</p></section>}
+    </> : <AddProduct lang={lang} back={()=>navigate(false)} titleRef={titleRef} Button={PressButton}/> }
   </main>;
 }
