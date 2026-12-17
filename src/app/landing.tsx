@@ -1,5 +1,5 @@
 "use client";
-import {useState,type ButtonHTMLAttributes,type ComponentType} from "react";
+import {useState,useEffect,useRef,type ButtonHTMLAttributes,type ComponentType} from "react";
 import {checkoutEstimate,checkoutPlan,methods,type CheckoutDraft,type LandingProduct} from "./checkout-plan";
 import {downloadBlob} from "./creative-export";
 type Lang="uz"|"ru";
@@ -11,7 +11,8 @@ const copy={
 export default function Landing({lang,draft,product,photo,storage,onChange,Button}:Props){
  const t=copy[lang],v=checkoutEstimate(draft,product);
  const [buyer,setBuyer]=useState(false),[checkout,setCheckout]=useState(false),[attempt,setAttempt]=useState(false),[exported,setExported]=useState(false);
- const focusRef=(el:HTMLHeadingElement|null)=>{if(el&&checkout)el.focus({preventScroll:true});};
+ const headingRef=useRef<HTMLHeadingElement>(null);const buyRef=useRef<HTMLHeadingElement>(null);const changed=useRef(false);
+ useEffect(()=>{if(!changed.current)return;changed.current=false;(checkout?headingRef:buyRef).current?.focus({preventScroll:true});window.scrollTo(0,0);},[checkout]);
  const money=(n:number|null)=>n===null?"—":new Intl.NumberFormat(lang==="uz"?"uz-UZ":"ru-RU",{maximumFractionDigits:0}).format(n)+" UZS";
  const available=product.stock==="available";
  function patch(p:Partial<CheckoutDraft>){setAttempt(false);setExported(false);onChange({...p,checkoutReviewed:"no"});}
@@ -23,9 +24,9 @@ export default function Landing({lang,draft,product,photo,storage,onChange,Butto
  {!buyer&&<fieldset className="landing-settings"><legend>{t.layout}</legend><div className="landing-mode">{["classic","editorial"].map(layout=><Button key={layout} type="button" aria-pressed={draft.landingLayout===layout} onClick={()=>patch({landingLayout:layout})}>{layout==="classic"?t.classic:t.editorial}</Button>)}</div></fieldset>}
  <article className="landing-product" data-layout={draft.landingLayout==="editorial"?"editorial":"classic"}>
  <div className="landing-image">{photo?<img src={photo} alt={t.photo}/>:<span>{t.noPhoto}</span>}</div>
- <div className="landing-info"><span className="landing-stock" data-available={available}>{available?t.available:t.unavailable}</span><h2>{product.title}</h2><strong className="landing-price">{money(product.price)}</strong><h3>{t.desc}</h3><p className="landing-description">{product.description||t.noDesc}</p>
- <Button type="button" className="primary landing-buy" disabled={!available} onClick={()=>{setCheckout(true);setAttempt(false);}}>{available?t.buy:t.blocked}<span aria-hidden="true">↗</span></Button></div></article></>}
- {checkout&&<div className="checkout-view"><Button type="button" className="back checkout-back" onClick={()=>setCheckout(false)}>← {t.back}</Button><h2 ref={focusRef} tabIndex={-1}>{t.checkout}</h2>
+ <div className="landing-info"><span className="landing-stock" data-available={available}>{available?t.available:t.unavailable}</span><h2 ref={buyRef} tabIndex={-1}>{product.title}</h2><strong className="landing-price">{money(product.price)}</strong><h3>{t.desc}</h3><p className="landing-description">{product.description||t.noDesc}</p>
+ <Button type="button" className="primary landing-buy" disabled={!available} onClick={()=>{changed.current=true;setCheckout(true);setAttempt(false);}}>{available?t.buy:t.blocked}<span aria-hidden="true">↗</span></Button></div></article></>}
+ {checkout&&<div className="checkout-view"><Button type="button" className="back checkout-back" onClick={()=>{changed.current=true;setCheckout(false);}}>← {t.back}</Button><h2 ref={headingRef} tabIndex={-1}>{t.checkout}</h2>
  <div className="checkout-product">{photo&&<img src={photo} alt={t.photo}/>}<div><strong>{product.title}</strong><span>{money(product.price)}</span></div></div>
  <div className="checkout-card"><label htmlFor="checkout-qty">{t.quantity}</label><div className="quantity-stepper"><Button type="button" aria-label={t.minus} disabled={v.quantity<=1} onClick={()=>patch({checkoutQuantity:String(Math.max(1,v.quantity-1))})}>−</Button><input id="checkout-qty" inputMode="numeric" maxLength={3} aria-invalid={!Number.isInteger(v.quantity)||v.quantity<1||v.quantity>99} value={draft.checkoutQuantity} onChange={e=>patch({checkoutQuantity:e.target.value})}/><Button type="button" aria-label={t.plus} disabled={v.quantity>=99} onClick={()=>patch({checkoutQuantity:String(Math.min(99,Math.max(1,v.quantity+1)))})}>+</Button></div></div>
  <fieldset className="checkout-card"><legend>{t.method}</legend><div className="payment-methods">{methods.map(m=><Button type="button" key={m} className="payment-method" aria-pressed={draft.checkoutMethod===m} onClick={()=>patch({checkoutMethod:m})}><strong>{m==="none"?t.none:m==="click"?"Click":"Payme"}</strong>{m!=="none"&&<small>{t.provider}</small>}</Button>)}</div></fieldset>
