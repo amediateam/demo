@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'scripts/intro-v5.cjs'
+      - 'scripts/add-product-v2.cjs'
       - 'public/tesot/**'
       - '.github/workflows/prototype-qa.yml'
   workflow_dispatch:
@@ -228,3 +229,25 @@ jobs:
         with:
           name: tesot-intro-v5-lighthouse
           path: evidence-lh/
+  add-product:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright @axe-core/playwright
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Add Product cross-browser acceptance
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/tesot-product.log 2>&1 &
+          for i in {1..45}; do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          node scripts/add-product-v2.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tesot-add-product-v2-evidence
+          path: evidence-product/
