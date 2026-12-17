@@ -14,7 +14,8 @@ const close=(a,b,t=.015)=>Math.abs(a-b)<=t;
     const browser=await engine.launch({headless:true});
     try {
       for(const viewport of [{width:320,height:568},{width:390,height:667},{width:430,height:932}]){
-        const page=await browser.newPage({viewport,reducedMotion:'reduce',deviceScaleFactor:1});
+        const context=await browser.newContext({viewport,reducedMotion:'reduce',deviceScaleFactor:1});
+        const page=await context.newPage();
         try {
         const errors=[];page.on('pageerror',e=>errors.push(e.message));
         await page.goto(base);await page.locator('.product-photo').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
@@ -51,7 +52,7 @@ const close=(a,b,t=.015)=>Math.abs(a-b)<=t;
         await page.getByRole('heading',{name:/Товар ваш/}).waitFor();
         assert.deepEqual(errors,[]);
         report.push({name,viewport,langs,status:'PASS',checks:['two languages','no horizontal overflow','CTA above fold','CTA target','same product source','compact photo/order separation where applicable','axe intro UZ/RU','keyboard CTA','heading focus','axe entry RU','valid URL','back','no pageerror']});
-        } catch(error){recordFailure(name,JSON.stringify(viewport),error);await page.screenshot({path:dir+'/'+name+'-'+viewport.width+'x'+viewport.height+'-failure.png',fullPage:true}).catch(()=>{});} finally {await page.close();}
+        } catch(error){recordFailure(name,JSON.stringify(viewport),error);await page.screenshot({path:dir+'/'+name+'-'+viewport.width+'x'+viewport.height+'-failure.png',fullPage:true}).catch(()=>{});} finally {await context.close();}
       }
       const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
       try {
