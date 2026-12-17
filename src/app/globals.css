@@ -163,3 +163,25 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
   .creative-image .product-photo-creative{transform:scale(1.08)}
   .screen-enter{opacity:1;transform:none}
 }
+
+/* V5: reserve a separate compact order lane; retain V2/V3/V4 timing. */
+.source-card,.creative-card,.sale-card{will-change:auto}
+.languages button{min-height:44px}
+@media(max-height:700px){
+  .hero{height:clamp(236px,39svh,270px)}
+  .source-card{top:48px;width:33%;left:7%;transform:rotate(-6deg);animation-name:source-compact-v5}
+  .creative-card{top:48px;width:42%;left:41%;transform:rotate(0deg);animation-name:creative-compact-v5}
+  .creative-image{aspect-ratio:1.7}
+  .creative-bottom{flex-wrap:nowrap;gap:2px}
+  .creative-bottom strong{font-size:12px}
+  .creative-bottom span{font-size:9px;white-space:nowrap}
+  .sale-card{bottom:0;left:26%;right:5%;transform:none;animation-name:sale-compact-v5}
+}
+@media(max-height:600px) and (max-width:350px){
+  .hero{height:236px}
+  .creative-card{top:48px}
+  .creative-bottom{flex-wrap:wrap}
+}
+@keyframes source-compact-v5{0%{opacity:0;transform:translate(52%,15%) scale(.85)}12%,25%{opacity:1;transform:translate(52%,0) scale(1.12)}49%,100%{opacity:1;transform:rotate(-6deg)}}
+@keyframes creative-compact-v5{0%,27%{opacity:0;transform:translate(-28%,14%) scale(.83) rotate(-5deg)}54%{opacity:1;transform:translate(-10%,0) scale(1.07)}76%,100%{opacity:1;transform:none}}
+@keyframes sale-compact-v5{0%,67%{opacity:0;transform:translateY(16px) scale(.92)}86%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:none}}
