@@ -18,17 +18,17 @@ export default function CreativeStudio({lang,photo,title,price,kind,ratio,onKind
  const t=copy[lang];const [exporting,setExporting]=useState(false);const [feedback,setFeedback]=useState<"exported"|"exportError"|null>(null);
  const [rw,rh]=ratio.split(":").map(Number);
  const hints={product:t.productHint,lifestyle:t.lifestyleHint,banner:t.bannerHint,ugc:t.ugcHint};
- function selectKind(k:CreativeKind){setFeedback(null);onKind(k);}
- function selectRatio(r:CreativeRatio){setFeedback(null);onRatio(r);}
+ function selectKind(k:CreativeKind){if(k===kind)return;setFeedback(null);onKind(k);}
+ function selectRatio(r:CreativeRatio){if(r===ratio)return;setFeedback(null);onRatio(r);}
  const [width,height]=dimensions[ratio];
  const shots=[["0–3",t.hook],["3–10",t.demo],["10–15",t.cta]];
- async function exportFile(){if(exporting)return;setExporting(true);setFeedback(null);try{if(kind==="ugc"){downloadBlob(new Blob([[title,price,ratio,t.story,t.planNote,...shots.map(([time,desc])=>time+"s — "+desc)].join("\\n")],{type:"text/plain;charset=utf-8"}),"tesot-ugc-"+ratio.replace(":","x")+".txt");}else{if(!photo)return;downloadBlob(await renderCreative(photo,title,price,kind,ratio),"tesot-"+kind+"-"+width+"x"+height+".png");}setFeedback("exported");}catch{setFeedback("exportError");}finally{setExporting(false);}}
+ async function exportFile(){if(exporting)return;setExporting(true);setFeedback(null);try{if(kind==="ugc"){downloadBlob(new Blob([[title,price,ratio,t.story,t.planNote,...shots.map(([time,desc])=>time+"s — "+desc)].join("\n")],{type:"text/plain;charset=utf-8"}),"tesot-ugc-"+ratio.replace(":","x")+".txt");}else{if(!photo)return;downloadBlob(await renderCreative(photo,title,price,kind,ratio),"tesot-"+kind+"-"+width+"x"+height+".png");}setFeedback("exported");}catch{setFeedback("exportError");}finally{setExporting(false);}}
  return <section className="studio-v1 studio-v2" aria-label={t.heading}>
    <div className="studio-heading"><h2>{t.heading}</h2><small>{t.subtitle}</small></div>
    <div className="studio-kinds" role="group" aria-label={t.heading}>
-    {kinds.map(k=><Button className="studio-kind" type="button" key={k} aria-pressed={kind===k} onClick={()=>selectKind(k)}><strong>{t[k]}</strong><small>{hints[k]}</small></Button>)}
+    {kinds.map(k=><Button className="studio-kind" type="button" key={k} aria-pressed={kind===k} disabled={exporting} onClick={()=>selectKind(k)}><strong>{t[k]}</strong><small>{hints[k]}</small></Button>)}
    </div>
-   <div className="studio-format"><h3>{t.format}</h3><div role="group" aria-label={t.format} className="studio-ratios">{ratios.map(r=><Button key={r} className="studio-ratio" type="button" aria-pressed={ratio===r} onClick={()=>selectRatio(r)}>{r}</Button>)}</div></div>
+   <div className="studio-format"><h3>{t.format}</h3><div role="group" aria-label={t.format} className="studio-ratios">{ratios.map(r=><Button key={r} className="studio-ratio" type="button" aria-pressed={ratio===r} disabled={exporting} onClick={()=>selectRatio(r)}>{r}</Button>)}</div></div>
    {kind==="ugc"?<div className="studio-story"><h3>{t.story}</h3>{shots.map(([time,desc])=><div className="story-row" key={time}><span>{time}s</span><div><small>{t.shot} {shots.findIndex(s=>s[0]===time)+1}</small><p>{desc}</p></div></div>)}</div>:
    <div className="studio-preview" aria-label={t.preview}><div className="studio-artboard" data-kind={kind} data-ratio={ratio} style={{aspectRatio:rw+"/"+rh}}>
       {photo?<img className="studio-original" src={photo} alt={t.original}/>:<div className="studio-missing">{t.missing}</div>}
