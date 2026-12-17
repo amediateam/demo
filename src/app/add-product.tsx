@@ -51,9 +51,9 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  const revision=useRef(0), fileRevision=useRef(0), mounted=useRef(false);
  const editorFocus=useRef(false);
  useEffect(()=>{mounted.current=true;let alive=true;readDraft().then(d=>{if(alive&&revision.current===0)setDraft(d);}).catch(()=>{if(alive)setStorage("storage");}).finally(()=>{if(alive)setHydrated(true);});return()=>{alive=false;mounted.current=false;fileRevision.current++;};},[]);
- useEffect(()=>{if(!hydrated)return;let alive=true;setStorage("saving");saveDraft(draft).then(()=>{if(alive)setStorage("saved");}).catch(()=>{if(alive)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
+ useEffect(()=>{if(!hydrated)return;let alive=true;const generation=revision.current;setStorage("saving");saveDraft(draft).then(()=>{if(alive&&revision.current===generation)setStorage("saved");}).catch(()=>{if(alive&&revision.current===generation)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
  useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,titleRef]);
- function edit(patch:Partial<Draft>){revision.current++;setDraft(d=>({...d,...patch}));}
+ function edit(patch:Partial<Draft>){revision.current++;setStorage("saving");setDraft(d=>({...d,...patch}));}
  function pick(camera:boolean){const el=input.current;if(!el)return;if(camera)el.setAttribute("capture","environment");else el.removeAttribute("capture");el.click();}
  async function take(file?:File){
    if(!file)return;
