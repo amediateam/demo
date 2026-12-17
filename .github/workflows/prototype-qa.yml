@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'public/tesot/**'
       - '.github/workflows/prototype-qa.yml'
   workflow_dispatch:
 permissions:
@@ -114,14 +115,45 @@ jobs:
                 await compact.getByRole('button',{name:lang,exact:true}).click();
                 assert(await compact.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
                 const cta=compact.locator('.actions .primary');
+                const initial=await cta.boundingBox(); assert(initial && initial.y>=0 && initial.y+initial.height<=viewport.height+1, JSON.stringify({viewport,lang,initial}));
                 await cta.scrollIntoViewIfNeeded();
                 assert(await cta.isVisible());
                 const b=await cta.boundingBox(); assert(b&&b.height>=44&&b.width>0);
                 await compact.screenshot({path:'evidence/compact-'+viewport.width+'x'+viewport.height+'-'+lang+'.png',fullPage:true});
               }
-              results.push({viewport,status:'PASS',checks:['compact UZ','compact RU','horizontal overflow','CTA reachable','CTA touch size']});
+              results.push({viewport,status:'PASS',checks:['compact UZ','compact RU','horizontal overflow','CTA visible without scroll','CTA reachable','CTA touch size']});
               await compact.close();
             }
+            const touch = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
+            const touchErrors=[]; touch.on('pageerror',e=>touchErrors.push(e.message));
+            await touch.goto('http://127.0.0.1:3000/');
+            const replay=touch.locator('.replay');
+            await replay.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:1,isPrimary:true,button:0})));
+            await touch.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('.replay')).scale)<.98);
+            await replay.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch',pointerId:1,isPrimary:true,button:0})));
+            const release=await replay.evaluate(el=>{const a=el.getAnimations().find(a=>a.effect.getTiming().duration===480); if(!a)return null; a.pause(); const frames=a.effect.getKeyframes(); const scales=frames.map(f=>Number(f.scale)); a.currentTime=180; const mid=parseFloat(getComputedStyle(el).scale); a.finish();return {start:scales[0],max:Math.max(...scales),end:scales.at(-1),mid};});
+            assert(release&&release.start<.98&&release.max>1&&release.end===1,JSON.stringify(release));
+            await replay.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:2,isPrimary:true,button:0})));
+            await replay.evaluate(el=>el.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch',pointerId:2,isPrimary:true,button:0})));
+            assert.equal(await replay.getAttribute('data-pressed'),null);
+            await replay.tap();
+            assert.equal(await touch.locator('.scene').getAttribute('data-replay'),'1');
+            await touch.getByRole('button',{name:'RU',exact:true}).tap();
+            await touch.waitForFunction(()=>document.documentElement.lang==='ru');
+            await touch.locator('.actions .primary').tap();
+            await touch.getByRole('heading',{name:'Что продаём?'}).waitFor();
+            await touch.waitForFunction(()=>document.activeElement?.tagName==='H1');
+            await touch.locator('.entry').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+            await touch.screenshot({path:'evidence/touch-entry-390.png',fullPage:true});
+            await touch.getByRole('button',{name:/Назад/}).tap();
+            await touch.getByRole('heading',{name:/Товар ваш/}).waitFor();
+            assert.deepEqual(touchErrors,[]);
+            await touch.emulateMedia({reducedMotion:'reduce'});
+            await replay.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:3,isPrimary:true,button:0})));
+            assert.equal(await replay.getAttribute('data-pressed'),null);
+            assert.equal(await replay.evaluate(el=>el.getAnimations().length),0);
+            results.push({scope:'touch',status:'PASS',release,checks:['touch press','damped overshoot','settled scale','pointer cancellation','native tap replay','document language','native CTA tap','focus after navigation','back navigation','no pageerror','reduced motion disables spring']});
+            await touch.close();
             await browser.close();
             require('node:fs').writeFileSync('evidence/qa.json',JSON.stringify(results,null,2));
           })().catch(e=>{console.error(e);process.exit(1)});
@@ -129,5 +161,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tesot-intro-v3-evidence
+          name: tesot-intro-v4-evidence
           path: evidence/
