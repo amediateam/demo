@@ -104,7 +104,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
    <p className="creative-empty">{t.creativeEmpty}</p>
  </div>:editor?<div className="editor-fields product-editor-v1 product-editor-v2">
    <div className="editor-media-card">
-     {draft.photo?<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>:<div className="editor-photo editor-no-photo"><Icon kind="gallery"/><small>{t.noPhoto}</small></div>}
+     {draft.photo?<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>:<div className="editor-no-photo"><Icon kind="gallery"/><small>{t.noPhoto}</small></div>}
      <div className="editor-media-info"><span className="manual-tag">{t.manual}</span><strong>{draft.photo?t.original:t.upload}</strong><small>{draft.filename||t.formats}</small>
        <div className="editor-media-actions"><Button type="button" className="photo-action" onClick={()=>pick(false)}>{draft.photo?t.change:t.gallery}</Button><Button type="button" className="photo-action icon-only" aria-label={t.camera} onClick={()=>pick(true)}><Icon kind="camera"/></Button></div>
      </div>
@@ -133,7 +133,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  <div className="entry-or"><span/>{t.or}<span/></div>
  <div className="link-box"><label className="link-label" htmlFor="product-url">{t.url}</label><div className="url-row"><Icon kind="link"/><input id="product-url" type="url" inputMode="url" autoComplete="url" value={draft.url} maxLength={2048} aria-invalid={message==="invalid"} onChange={e=>{edit({url:e.target.value});setMessage(null);}} placeholder="https://..."/><Button type="button" className="link-confirm" aria-label={t.confirm} onClick={confirm}><Icon kind="check"/></Button></div></div>
  <p role="status" className={"entry-status"+(["invalid","type","size","decode","required"].includes(message||"")?" is-error":"")}>{status}</p>
- <Button type="button" className="primary entry-continue" disabled={busy} onClick={next}>{t.next}<span><Icon kind="arrow"/></span></Button>
+ <Button type="button" className="primary entry-continue" disabled={busy||!hydrated} onClick={next}>{t.next}<span><Icon kind="arrow"/></span></Button>
  <div className="entry-plan"><span>{t.free}</span><small>{t.fee}</small></div>
  </>}
  <div className="draft-footer"><small data-storage={storage}>{storage==="loading"?t.saving:t[storage]}</small>{(draft.photo||draft.url||draft.title||draft.description||draft.price||draft.cost||draft.stock!=="available")&&<Button type="button" className="clear-draft" onClick={clear}>{t.clear}</Button>}</div>
