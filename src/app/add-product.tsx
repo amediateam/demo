@@ -2,9 +2,11 @@
 
 import {useEffect,useRef,useState,type ButtonHTMLAttributes,type ChangeEvent,type DragEvent,type RefObject,type ComponentType} from "react";
 
+import CreativeStudio,{type CreativeKind,type CreativeRatio} from "./creative-studio";
+
 type Lang="uz"|"ru";
-type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string};
-const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available"};
+type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string;creativeKind:string;creativeRatio:string};
+const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available",creativeKind:"product",creativeRatio:"1:1"};
 const MAX=10*1024*1024;
 const accepted=["image/jpeg","image/png","image/webp"];
 const text={
@@ -73,6 +75,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  function confirm(){setMessage(validURL(draft.url)?"valid":"invalid");}
  function next(){if(busy||!hydrated)return;if(draft.url.trim()&&!validURL(draft.url)){setMessage("invalid");return;}if(!draft.photo&&!validURL(draft.url)){setMessage("required");return;}editorFocus.current=true;setEditor(true);setMessage(null);}
  function clear(){fileRevision.current++;setBusy(false);setCreative(false);edit(empty);setMessage(null);}
+ function updateCreative(patch:Partial<Draft>){revision.current++;setStorage("saving");setDraft(d=>({...d,...patch}));}
  function amount(raw:string):number|null {
    const cleaned=raw.trim().replace(/[ \u00a0\u202f]/g,"");
    if(!/^\d{1,12}$/.test(cleaned))return null;
@@ -102,6 +105,11 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
    <div className="creative-summary"><span className="manual-tag">{t.manual}</span><strong>{draft.title.trim()}</strong><span>{money(price)} {t.currency}</span><small>{draft.stock==="available"?t.available:t.unavailable}</small></div>
    {draft.url&&<div className="editor-source"><strong>{t.source}</strong><span>{draft.url}</span></div>}
    <p className="creative-empty">{t.creativeEmpty}</p>
+   <CreativeStudio lang={lang} photo={draft.photo} title={draft.title.trim()} price={money(price)+" "+t.currency}
+     kind={(["product","lifestyle","banner","ugc"].includes(draft.creativeKind)?draft.creativeKind:"product") as CreativeKind}
+     ratio={(["1:1","4:5","9:16"].includes(draft.creativeRatio)?draft.creativeRatio:"1:1") as CreativeRatio}
+     onKind={creativeKind=>updateCreative({creativeKind})} onRatio={creativeRatio=>updateCreative({creativeRatio})} Button={Button}/>
+
  </div>:editor?<div className="editor-fields product-editor-v1 product-editor-v2">
    <div className="editor-media-card">
      {draft.photo?<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>:<div className="editor-no-photo"><Icon kind="gallery"/><small>{t.noPhoto}</small></div>}
