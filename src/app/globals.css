@@ -117,3 +117,49 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 @keyframes magic-halo{0%,23%{opacity:0;transform:scale(.66)}39%{opacity:.95;transform:scale(1.2)}67%,100%{opacity:0;transform:scale(1.5)}}
 @media(max-width:350px){.creative-card{top:19%}.source-card{top:27%}}
 @media(prefers-reduced-motion:reduce){.magic-halo{opacity:0}.creative-image .product-photo-creative{transform:scale(1.12)}}
+
+/* V4: preserve the V3 story timeline; independent scale channel for touch. */
+.tesot{min-height:100svh}
+.product-photo{object-fit:cover;object-position:50% 53%}
+.source-image .product-photo-source{transform:scale(1.02)}
+.creative-image .product-photo-creative{transform:scale(1.08);animation-name:studio-focus-v4}
+@keyframes studio-focus-v4{0%,28%{transform:scale(1.15)}65%,100%{transform:scale(1.08)}}
+.sale-card{background:#fff}
+.languages button:active,.replay:active,.primary:active{transform:none}
+.primary:active span{transform:translateX(2px)}
+.screen-enter{animation:screen-enter .32s var(--ease) both}
+@keyframes screen-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.upload:active{background:#e3ecd1}
+@media(max-height:700px){
+  .tesot{gap:12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .hero{height:clamp(218px,39svh,265px)}
+  .hero-top{top:8px;left:11px;right:9px}
+  .replay{width:44px;height:44px}
+  .scene{inset:0 0 36px}
+  .source-card{width:33%;top:24%;left:8%}
+  .creative-card{width:45%;top:21%;left:40%;padding:6px}
+  .creative-top{margin:0 1px 4px}
+  .creative-image{aspect-ratio:1.38}
+  .creative-bottom{padding:4px 2px 1px}
+  .sale-card{bottom:0;left:30%;right:5%;padding:7px;gap:7px}
+  .sale-check{width:32px;height:32px}
+  .sale-card b{font-size:15px}
+  .stage-track{bottom:8px}
+  .stage{gap:4px}
+  .eyebrow{margin-bottom:7px}
+  h1{font-size:clamp(30px,9vw,40px)}
+  .intro-copy p{margin-top:8px;line-height:1.4}
+  .primary{min-height:56px;padding-block:9px}
+  .free-note{margin-top:7px}
+}
+@media(max-height:600px) and (max-width:350px){
+  .tesot{gap:10px;padding-top:10px;padding-bottom:10px}
+  .hero{height:218px}
+  .intro-copy p{font-size:13px}
+  .free-note{font-size:11px;line-height:1.25}
+  .fee-note{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .creative-image .product-photo-creative{transform:scale(1.08)}
+  .screen-enter{opacity:1;transform:none}
+}
