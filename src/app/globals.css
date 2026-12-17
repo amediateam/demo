@@ -366,3 +366,43 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 .studio-confirm{display:grid;gap:4px}
 .studio-confirm small{font-size:11px;color:#50584b}
 @media(max-width:350px){.studio-v2 .studio-kind{padding:10px;min-height:88px}.studio-v2 .studio-kind strong{font-size:13px}.studio-v2 .studio-preview{padding:12px 8px}}
+
+/* Screen 04 — local campaign planning, no provider execution. */
+.promote-v1{display:grid;gap:14px;min-width:0}
+.campaign-status{display:flex;align-items:center;gap:8px;justify-self:start;background:#e9efdf;color:#50584b;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:650}
+.campaign-dot{width:8px;height:8px;border-radius:50%;background:#607b32;flex:none}
+.campaign-product{display:flex;gap:12px;align-items:center;padding:12px;background:white;border:1px solid #dce3d4;border-radius:20px;min-width:0}
+.campaign-product img{width:84px;height:84px;object-fit:contain;background:#e9efdf;border-radius:14px;flex:none}
+.campaign-product>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.campaign-product strong{font-size:18px;line-height:1.25}
+.campaign-product small{font-size:12px;color:#50584b}
+.campaign-product span{font-size:15px;font-weight:700}
+.campaign-card{display:grid;gap:10px;padding:15px;border:1px solid #dce3d4;border-radius:22px;background:white;min-width:0;margin:0}
+.campaign-card legend{font-size:15px;font-weight:700;padding:0 5px;color:#50584b}
+.campaign-card h2,.campaign-summary h2{margin:0;font-size:18px;font-weight:750;letter-spacing:-.4px}
+.campaign-card label{font-size:13px;font-weight:650;color:#50584b}
+.campaign-card input,.campaign-card select{width:100%;min-width:0;border:1px solid #dce3d4;border-radius:14px;background:#f9faf7;color:#171a16;padding:12px;font:inherit;min-height:46px}
+.campaign-card input{font-variant-numeric:tabular-nums;font-weight:700}
+.campaign-card input[aria-invalid=true]{border-color:#9f2525}
+.campaign-channels{display:grid;gap:8px}
+.campaign-channel{display:flex;gap:10px;align-items:center;padding:11px;border:1px solid #dce3d4;border-radius:16px;background:#fff;text-align:left;min-width:0;min-height:60px;color:#171a16}
+.campaign-channel[aria-pressed=true]{background:#e9efdf;border-color:#819c35}
+.channel-mark{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;font-size:22px;font-weight:800;background:#eee;color:#50584b}
+.channel-mark.instagram{background:#f3e6eb;color:#9b3867}.channel-mark.facebook{background:#e5ebf9;color:#2452a5}.channel-mark.telegram{background:#e3eef3;color:#185c79}
+.channel-label{display:grid;gap:3px;flex:1;min-width:0}
+.channel-label strong{font-size:15px}.channel-label small{font-size:11px;color:#50584b;line-height:1.3}
+.channel-check{width:23px;height:23px;display:grid;place-items:center;border:1px solid #8c9c83;border-radius:50%;color:#31491b;flex:none}
+.campaign-channel[aria-pressed=true] .channel-check{background:#dff2a5;border-color:#819c35}
+.campaign-presets{display:flex;gap:7px}
+.campaign-presets button{flex:1;min-width:0;border:1px solid #dce3d4;border-radius:12px;background:#fff;color:#171a16;font-size:12px;font-weight:650;min-height:44px;padding:8px 4px}
+.campaign-presets button[aria-pressed=true]{background:#dff2a5;border-color:#819c35}
+.campaign-help,.campaign-summary small,.campaign-confirm small{font-size:11px;color:#50584b;line-height:1.45}
+.campaign-summary{display:grid;gap:11px;padding:18px;border-radius:22px;background:#e9efdf;border:1px solid #d0d9c5}
+.campaign-summary-row{display:flex;align-items:start;justify-content:space-between;gap:12px;font-size:13px;color:#50584b}
+.campaign-summary-row strong{text-align:right;color:#171a16;overflow-wrap:anywhere;min-width:0}
+.campaign-total{display:grid;gap:5px;border-top:1px solid #cbd7bc;padding-top:12px;color:#31491b}
+.campaign-total span{font-size:13px;font-weight:650}.campaign-total strong{font-size:clamp(23px,6vw,32px);letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.entry .campaign-notice{background:#fff;border:1px solid #dce3d4;border-radius:15px;padding:12px;color:#50584b;margin:0}
+.entry .campaign-error{color:#9f2525;margin:0}
+.campaign-confirm{display:grid;gap:8px}.entry .campaign-confirm p{color:#50584b;margin:0}
+@media(max-width:350px){.campaign-card,.campaign-summary{padding:12px}.campaign-channel{gap:7px;padding:9px}.channel-mark{width:32px;height:32px}.campaign-summary-row{font-size:12px}}
