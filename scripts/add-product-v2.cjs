@@ -202,6 +202,59 @@ const base='http://127.0.0.1:3000/';
     assert.equal(stAxe.violations.length,0,JSON.stringify(stAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
     studioChecks.push('studio UZ axe');await snapshot('studio-uz');
     results.push({name,viewport,status:'PASS',checks:studioChecks,scope:'studio-v1'});
+    const exChecks=[];const ex=(label,value)=>{assert(value,label);exChecks.push(label);};
+    await page.getByRole('button',{name:'RU',exact:true}).click();
+    const download=async(button)=>{const pending=page.waitForEvent('download',{timeout:20000});await button.click();const d=await pending;assert.equal(await d.failure(),null);return {file:d.suggestedFilename(),bytes:fs.readFileSync(await d.path())};};
+    for(const [kind,button] of [['product',/Фото товара/],['lifestyle',/Lifestyle/],['banner',/Баннер Фото/]]){
+      await page.getByRole('button',{name:button}).click();
+      for(const [ratio,w,h] of [['1:1',1080,1080],['4:5',1080,1350],['9:16',1080,1920]]){
+        await page.getByRole('button',{name:ratio,exact:true}).click();
+        const d=await download(page.getByRole('button',{name:'Скачать PNG',exact:true}));
+        ex(kind+' '+ratio+' PNG signature',d.bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
+        ex(kind+' '+ratio+' dimensions',d.bytes.readUInt32BE(16)===w&&d.bytes.readUInt32BE(20)===h);
+        ex(kind+' '+ratio+' filename',d.file==='tesot-'+kind+'-'+w+'x'+h+'.png');
+        const sample=await page.evaluate(async({exported,source})=>{
+          const decode=async(s)=>{const im=new Image();im.src=s;await im.decode();return im;};
+          const out=await decode(exported),src=await decode(source);const pixel=(im,x,y)=>{const c=document.createElement('canvas');c.width=1;c.height=1;const ctx=c.getContext('2d');ctx.drawImage(im,x,y,1,1,0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+          const center=pixel(out,Math.floor(out.naturalWidth/2),Math.floor(out.naturalHeight*.43));const orig=pixel(src,Math.floor(src.naturalWidth/2),Math.floor(src.naturalHeight/2));
+          return {center,orig};
+        },{exported:'data:image/png;base64,'+d.bytes.toString('base64'),source:original});
+        ex(kind+' '+ratio+' original center RGB',sample.center.slice(0,3).every((n,i)=>Math.abs(n-sample.orig[i])<=2));
+        if(viewport.width===390&&name==='chromium')fs.writeFileSync(dir+'/export-'+d.file,d.bytes);
+      }
+    }
+    ex('source unchanged after nine exports',await page.locator('.studio-original').getAttribute('src')===original);
+    await page.getByRole('button',{name:'Выбрать макет',exact:true}).click();
+    await page.locator('[data-confirm-state="saved"]').waitFor();exChecks.push('selection persisted before reload');
+    await snapshot('studio-v2-banner');
+    await page.reload();await enter();await page.getByRole('button',{name:'Davom etish',exact:true}).click();
+    await page.getByRole('button',{name:'Mahsulotni saqlash',exact:true}).click();await page.getByRole('button',{name:'Reklama studiyasiga o‘tish',exact:true}).click();
+    ex('confirmed selection restored',await page.locator('[data-confirm-state="saved"]').isVisible());
+    ex('confirmed ratio restored',await page.getByRole('button',{name:'9:16',exact:true}).getAttribute('aria-pressed')==='true');
+    await page.getByRole('button',{name:'9:16',exact:true}).click();
+    ex('same ratio keeps confirmation',await page.locator('.studio-confirm').count()===1);
+    await page.getByRole('button',{name:'4:5',exact:true}).click();
+    ex('changed ratio invalidates confirmation',await page.locator('.studio-confirm').count()===0);
+    await page.getByRole('button',{name:'RU',exact:true}).click();
+    await page.getByRole('button',{name:/UGC-видео/}).click();
+    const plan=await download(page.getByRole('button',{name:'Скачать сценарий TXT',exact:true}));
+    const txt=plan.bytes.toString('utf8');
+    ex('UGC filename',plan.file==='tesot-ugc-4x5.txt');
+    ex('UGC real multiline text',txt.split('\n').length===8);
+    ex('UGC all three segments',['0–3s','3–10s','10–15s'].every(v=>txt.includes(v)));
+    ex('UGC not video',txt.includes('не готовое видео')&&await page.locator('.studio-v1 video').count()===0);
+    if(viewport.width===390&&name==='chromium')fs.writeFileSync(dir+'/export-'+plan.file,plan.bytes);
+    await snapshot('studio-v2-ugc');
+    const exportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    assert.equal(exportAxe.violations.length,0,JSON.stringify(exportAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
+    exChecks.push('studio V2 RU axe');
+    await page.getByRole('button',{name:'Сохранить выбор',exact:true}).click();await page.locator('[data-confirm-state="saved"]').waitFor();
+    await page.getByRole('button',{name:/Назад/}).click();
+    await page.locator('#draft-name').fill('Changed title');
+    await page.getByRole('button',{name:'Сохранить товар'}).click();await page.getByRole('button',{name:'Перейти в Creative Studio'}).click();
+    ex('product edit invalidates selection',await page.locator('.studio-confirm').count()===0);
+    results.push({name,viewport,status:'PASS',checks:exChecks,scope:'studio-v2'});
+
 
 
 
