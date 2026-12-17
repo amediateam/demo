@@ -4,13 +4,15 @@ import {useEffect,useRef,useState,type ButtonHTMLAttributes,type ChangeEvent,typ
 
 import Promote from "./promote";
 import Landing from "./landing";
+import Dashboard from "./dashboard";
+import {dashboardDefaults,type DashboardDraft} from "./dashboard-model";
 import {checkoutDefaults,type CheckoutDraft} from "./checkout-plan";
 import {campaignDefaults,type CampaignDraft} from "./campaign-plan";
 import CreativeStudio,{type CreativeKind,type CreativeRatio} from "./creative-studio";
 
 type Lang="uz"|"ru";
-type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string;creativeKind:string;creativeRatio:string;creativeConfirmed:string}&CampaignDraft&CheckoutDraft;
-const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available",creativeKind:"product",creativeRatio:"1:1",creativeConfirmed:"no",...campaignDefaults,...checkoutDefaults};
+type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string;creativeKind:string;creativeRatio:string;creativeConfirmed:string}&CampaignDraft&CheckoutDraft&DashboardDraft;
+const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available",creativeKind:"product",creativeRatio:"1:1",creativeConfirmed:"no",...campaignDefaults,...checkoutDefaults,...dashboardDefaults};
 const MAX=10*1024*1024;
 const accepted=["image/jpeg","image/png","image/webp"];
 const text={
@@ -51,6 +53,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  const [creative,setCreative]=useState(false);
  const [promote,setPromote]=useState(false);
  const [landing,setLanding]=useState(false);
+ const [dashboard,setDashboard]=useState(false);
  const [review,setReview]=useState<"nameError"|"priceError"|"priceFormat"|"costError"|"reviewed"|null>(null);
  const [message,setMessage]=useState<Message|null>(null);
  const [drag,setDrag]=useState(false);
@@ -62,7 +65,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  const editorFocus=useRef(false);
  useEffect(()=>{mounted.current=true;let alive=true;readDraft().then(d=>{if(alive&&revision.current===0)setDraft(d);}).catch(()=>{if(alive)setStorage("storage");}).finally(()=>{if(alive)setHydrated(true);});return()=>{alive=false;mounted.current=false;fileRevision.current++;};},[]);
  useEffect(()=>{if(!hydrated)return;let alive=true;const generation=revision.current;setStorage("saving");saveDraft(draft).then(()=>{if(alive&&revision.current===generation)setStorage("saved");}).catch(()=>{if(alive&&revision.current===generation)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
- useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,creative,promote,landing,titleRef]);
+ useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,creative,promote,landing,dashboard,titleRef]);
  function edit(patch:Partial<Draft>){setReview(null);revision.current++;setStorage("saving");setDraft(d=>({...d,creativeConfirmed:"no",campaignConfirmed:"no",checkoutReviewed:"no",...patch}));}
  function pick(camera:boolean){const el=input.current;if(!el)return;if(camera)el.setAttribute("capture","environment");else el.removeAttribute("capture");el.click();}
  async function take(file?:File){
@@ -80,7 +83,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  function clearPhoto(){fileRevision.current++;setBusy(false);edit({photo:"",filename:""});setMessage(null);}
  function confirm(){setMessage(validURL(draft.url)?"valid":"invalid");}
  function next(){if(busy||!hydrated)return;if(draft.url.trim()&&!validURL(draft.url)){setMessage("invalid");return;}if(!draft.photo&&!validURL(draft.url)){setMessage("required");return;}editorFocus.current=true;setEditor(true);setMessage(null);}
- function clear(){fileRevision.current++;setBusy(false);setLanding(false);setPromote(false);setCreative(false);edit(empty);setMessage(null);}
+ function clear(){fileRevision.current++;setBusy(false);setDashboard(false);setLanding(false);setPromote(false);setCreative(false);edit(empty);setMessage(null);}
  function updateCreative(patch:Partial<Draft>){revision.current++;setStorage("saving");setDraft(d=>({...d,...patch}));}
  function amount(raw:string):number|null {
    const cleaned=raw.trim().replace(/[ \u00a0\u202f]/g,"");
@@ -105,10 +108,10 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  function openPromote(){if(draft.creativeConfirmed!=="yes"||storage==="saving"||storage==="loading")return;editorFocus.current=true;setPromote(true);}
  function openCreative(){if(review!=="reviewed"||busy||storage==="saving"||storage==="loading")return;editorFocus.current=true;setCreative(true);}
  const status=message?t[message]:draft.photo?t.ready:t.hint;
- return <section className="entry add-product screen-enter" data-screen={landing?"landing":promote?"promote":creative?"creative":editor?"editor":"add-product"}>
- <div className="entry-nav"><Button className="back" type="button" onClick={()=>{if(landing){editorFocus.current=true;setLanding(false);}else if(promote){editorFocus.current=true;setPromote(false);}else if(creative){editorFocus.current=true;setCreative(false);}else if(editor){editorFocus.current=true;setEditor(false);}else back();}}>← {t.back}</Button><span>{landing?"05 / 06":promote?"04 / 06":creative?"03 / 06":editor?"02 / 06":t.step}</span></div>
- <div className="entry-heading"><h1 ref={titleRef} tabIndex={-1}>{landing?(lang==="ru"?"Страница товара":"Mahsulot sahifasi"):promote?(lang==="ru"?"Продвигайте товар":"Mahsulotni reklama qiling"):creative?t.creativeTitle:editor?t.editor:t.title}</h1><p>{landing?(lang==="ru"?"Подготовьте страницу и проверьте оформление.":"Sahifani tayyorlang va rasmiylashtirishni tekshiring."):promote?(lang==="ru"?"Подготовьте рекламную кампанию без запуска.":"Reklama kampaniyasini ishga tushirmasdan tayyorlang."):creative?t.creativeHint:editor?t.editorHint:t.desc}</p></div>
- {landing?<Landing lang={lang} draft={draft} product={{title:draft.title.trim(),description:draft.description,price,stock:draft.stock}} photo={draft.photo} storage={storage} onChange={updateCreative} Button={Button}/>:promote?<><Promote lang={lang} draft={draft} product={{title:draft.title.trim(),price,kind:draft.creativeKind,ratio:draft.creativeRatio}} photo={draft.photo} storage={storage} onChange={updateCreative} Button={Button}/>{draft.campaignConfirmed==="yes"&&<Button type="button" className="creative-next landing-next" disabled={storage==="saving"||storage==="loading"} onClick={openLanding}>{lang==="ru"?"Подготовить страницу товара":"Mahsulot sahifasini tayyorlash"}<Icon kind="arrow"/></Button>}</>:creative?<div className="creative-handoff">
+ return <section className="entry add-product screen-enter" data-screen={dashboard?"dashboard":landing?"landing":promote?"promote":creative?"creative":editor?"editor":"add-product"}>
+ <div className="entry-nav"><Button className="back" type="button" onClick={()=>{if(dashboard){editorFocus.current=true;setDashboard(false);}else if(landing){editorFocus.current=true;setLanding(false);}else if(promote){editorFocus.current=true;setPromote(false);}else if(creative){editorFocus.current=true;setCreative(false);}else if(editor){editorFocus.current=true;setEditor(false);}else back();}}>← {t.back}</Button><span>{dashboard?"06 / 06":landing?"05 / 06":promote?"04 / 06":creative?"03 / 06":editor?"02 / 06":t.step}</span></div>
+ <div className="entry-heading"><h1 ref={titleRef} tabIndex={-1}>{dashboard?(lang==="ru"?"Продажи и аналитика":"Savdo va tahlil"):landing?(lang==="ru"?"Страница товара":"Mahsulot sahifasi"):promote?(lang==="ru"?"Продвигайте товар":"Mahsulotni reklama qiling"):creative?t.creativeTitle:editor?t.editor:t.title}</h1><p>{dashboard?(lang==="ru"?"Планируйте экономику. Фактические данные пока недоступны.":"Iqtisodiyotni rejalashtiring. Haqiqiy ma’lumotlar hali mavjud emas."):landing?(lang==="ru"?"Подготовьте страницу и проверьте оформление.":"Sahifani tayyorlang va rasmiylashtirishni tekshiring."):promote?(lang==="ru"?"Подготовьте рекламную кампанию без запуска.":"Reklama kampaniyasini ishga tushirmasdan tayyorlang."):creative?t.creativeHint:editor?t.editorHint:t.desc}</p></div>
+ {dashboard?<Dashboard lang={lang} draft={draft} product={{title:draft.title.trim(),description:draft.description,price,cost:parsedCost,stock:draft.stock}} photo={draft.photo} storage={storage} onChange={updateCreative} Button={Button}/>:landing?<><Landing lang={lang} draft={draft} product={{title:draft.title.trim(),description:draft.description,price,stock:draft.stock}} photo={draft.photo} storage={storage} onChange={updateCreative} Button={Button}/><Button type="button" className="creative-next dashboard-next" disabled={storage==="saving"||storage==="loading"} onClick={()=>{editorFocus.current=true;setDashboard(true);}}>{lang==="ru"?"Открыть аналитику":"Tahlilni ochish"}<Icon kind="arrow"/></Button></>:promote?<><Promote lang={lang} draft={draft} product={{title:draft.title.trim(),price,kind:draft.creativeKind,ratio:draft.creativeRatio}} photo={draft.photo} storage={storage} onChange={updateCreative} Button={Button}/>{draft.campaignConfirmed==="yes"&&<Button type="button" className="creative-next landing-next" disabled={storage==="saving"||storage==="loading"} onClick={openLanding}>{lang==="ru"?"Подготовить страницу товара":"Mahsulot sahifasini tayyorlash"}<Icon kind="arrow"/></Button>}</>:creative?<div className="creative-handoff">
    {draft.photo&&<div className="editor-photo"><img src={draft.photo} alt={t.original}/></div>}
    <div className="creative-summary"><span className="manual-tag">{t.manual}</span><strong>{draft.title.trim()}</strong><span>{money(price)} {t.currency}</span><small>{draft.stock==="available"?t.available:t.unavailable}</small></div>
    {draft.url&&<div className="editor-source"><strong>{t.source}</strong><span>{draft.url}</span></div>}
