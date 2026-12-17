@@ -145,7 +145,7 @@ const base='http://127.0.0.1:3000/';
     v2('creative title preserved',await page.locator('.creative-summary strong').textContent()==='Test bag');
     v2('creative honest API status',await page.getByText('Товар подготовлен. AI-генерация пока не подключена.').isVisible());
     const creativeAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
-    v2('creative handoff axe',creativeAxe.violations.length===0);
+    assert.equal(creativeAxe.violations.length,0,JSON.stringify(creativeAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));v2Checks.push('creative handoff axe');
     await snapshot('creative-handoff-ru');
     await page.getByRole('button',{name:/Назад/}).click();
     v2('return editor retains price',await page.locator('#draft-price').inputValue()==='349 000');
