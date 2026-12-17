@@ -163,6 +163,46 @@ const base='http://127.0.0.1:3000/';
     await page.getByRole('button',{name:'RU',exact:true}).click();
     await snapshot('editor-v2-ru');
     results.push({name,viewport,status:'PASS',checks:v2Checks,scope:'editor-v2'});
+    const studioChecks=[];
+    const sg=(label,value)=>{assert(value,label);studioChecks.push(label);};
+    await page.getByRole('button',{name:'Сохранить товар'}).click();
+    await page.getByRole('button',{name:'Перейти в Creative Studio'}).click();
+    await page.locator('.studio-v1').waitFor();
+    sg('four creative types',await page.locator('.studio-kind').count()===4);
+    sg('three ratios',await page.locator('.studio-ratio').count()===3);
+    sg('original photo identity',await page.locator('.studio-original').getAttribute('src')===original);
+    await page.getByRole('button',{name:/Баннер Фото/}).click();
+    sg('banner selected',await page.locator('.studio-artboard').getAttribute('data-kind')==='banner');
+    sg('banner exact title',await page.locator('.studio-banner-copy strong').textContent()==='Test bag');
+    for(const ratio of ['1:1','4:5','9:16']){
+      await page.getByRole('button',{name:ratio,exact:true}).click();
+      const geometry=await page.locator('.studio-artboard').evaluate(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height}));
+      const [w,h]=ratio.split(':').map(Number);
+      sg('aspect '+ratio,Math.abs(geometry.w/geometry.h-w/h)<.025);
+    }
+    await snapshot('studio-banner-916');
+    await page.getByRole('button',{name:/Lifestyle/}).click();
+    sg('lifestyle keeps original',await page.locator('.studio-original').getAttribute('src')===original);
+    await page.getByRole('button',{name:/UGC-видео/}).click();
+    sg('UGC storyboard three segments',await page.locator('.story-row').count()===3);
+    sg('no fake video',await page.locator('.studio-v1 video').count()===0);
+    await page.getByRole('button',{name:'Сохранить выбор',exact:true}).click();
+    sg('honest publish status',await page.getByText(/Реклама не запущена/).isVisible());
+    await snapshot('studio-ugc');
+    await page.locator('[data-storage="saved"]').waitFor();
+    await page.reload();await enter();await page.getByRole('button',{name:'Davom etish',exact:true}).click();
+    await page.getByRole('button',{name:'Mahsulotni saqlash',exact:true}).click();
+    await page.getByRole('button',{name:'Reklama studiyasiga o‘tish',exact:true}).click();
+    sg('kind restored',await page.getByRole('button',{name:/UGC video/}).getAttribute('aria-pressed')==='true');
+    sg('ratio restored',await page.getByRole('button',{name:'9:16',exact:true}).getAttribute('aria-pressed')==='true');
+    await page.getByRole('button',{name:/Mahsulot rasmi/}).click();
+    sg('photo restored',await page.locator('.studio-original').getAttribute('src')===original);
+    sg('studio no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const stAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    assert.equal(stAxe.violations.length,0,JSON.stringify(stAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))));
+    studioChecks.push('studio UZ axe');await snapshot('studio-uz');
+    results.push({name,viewport,status:'PASS',checks:studioChecks,scope:'studio-v1'});
+
 
 
     gate('no runtime errors',errors.length===0);gate('no external requests',external.length===0);
