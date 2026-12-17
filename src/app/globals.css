@@ -245,3 +245,22 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 @media(max-height:700px){.add-product{gap:10px}.entry-heading h1{font-size:clamp(32px,9vw,40px)}.entry-heading p{font-size:14px}.add-product .product-drop{min-height:150px;padding:12px;gap:4px}.add-product .upload-symbol{height:44px;width:44px;border-radius:15px}.add-product .product-drop img{height:120px}.photo-action{min-height:46px}}
 @media(max-width:350px){.photo-action{font-size:12px;gap:5px;padding:6px}.photo-action svg{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.add-product *{transition:none!important}}
+
+/* Screen 02 — manual product editor; preserve the accepted Intro and Add Product styles. */
+.product-editor-v1{gap:10px}
+.manual-tag{justify-self:start;padding:6px 10px;border-radius:999px;background:#e9efdf;color:#50584b;font-size:11px;font-weight:700;letter-spacing:.1px}
+.profit-panel{display:grid;gap:6px;background:#e9efdf;border:1px solid #d4dec8;border-radius:20px;padding:16px;margin:4px 0;color:var(--foreground)}
+.profit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.profit-row strong{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.profit-panel small{font-size:11px;color:#50584b;line-height:1.45}
+.profit-panel[data-negative=true]{background:#f6e9e6;border-color:#e4c8c1}
+.profit-panel .loss-note{color:#9f2525;font-weight:650}
+.stock-field{border:0;padding:0;margin:3px 0 6px;min-width:0}
+.stock-field legend{font-size:13px;font-weight:650;padding:0;margin-bottom:8px}
+.stock-options{display:flex;gap:8px}
+.stock-option{flex:1;min-width:0;min-height:46px;border-radius:14px;background:white;border:1px solid #d9dfd3;font-size:13px;font-weight:650;padding:8px}
+.stock-option[aria-pressed=true]{background:var(--accent);border-color:#819c35;color:var(--foreground)}
+.editor-review{margin:0!important;font-size:12px!important;line-height:1.45}
+.editor-review.is-error{color:#9f2525}
+.product-editor-v1 input[aria-invalid=true]{border-color:#9f2525}
+.editor-save{margin-top:2px}
