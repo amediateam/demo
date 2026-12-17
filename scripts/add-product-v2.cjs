@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const dir='evidence-product';fs.mkdirSync(dir,{recursive:true});
 const results=[];let failed=false;
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAAIklEQVR4nGNcvC+egRqAiSqmjBo0atCoQaMGjRo0ahBFAACikAHwPiiE3gAAAABJRU5ErkJggg==','base64');
 const base='http://127.0.0.1:3000/';
 (async()=>{
  for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
