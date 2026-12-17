@@ -187,3 +187,11 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 @keyframes sale-compact-v5{0%,67%{opacity:0;transform:translateY(16px) scale(.92)}86%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:none}}
 
 .entry input::placeholder{color:var(--secondary);opacity:1}
+
+/* V5.1: measured correction for residual compact photo/order collision. */
+@media(max-height:700px){
+  .hero{height:clamp(248px,40svh,280px)}
+  .source-card{top:44px;width:30%}
+  .creative-card{top:44px}
+}
+@media(max-height:600px) and (max-width:350px){.hero{height:252px}}
