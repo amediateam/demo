@@ -5,8 +5,8 @@ import {useEffect,useRef,useState,type ButtonHTMLAttributes,type ChangeEvent,typ
 import CreativeStudio,{type CreativeKind,type CreativeRatio} from "./creative-studio";
 
 type Lang="uz"|"ru";
-type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string;creativeKind:string;creativeRatio:string};
-const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available",creativeKind:"product",creativeRatio:"1:1"};
+type Draft={photo:string;filename:string;url:string;title:string;description:string;price:string;cost:string;stock:string;creativeKind:string;creativeRatio:string;creativeConfirmed:string};
+const empty:Draft={photo:"",filename:"",url:"",title:"",description:"",price:"",cost:"",stock:"available",creativeKind:"product",creativeRatio:"1:1",creativeConfirmed:"no"};
 const MAX=10*1024*1024;
 const accepted=["image/jpeg","image/png","image/webp"];
 const text={
@@ -57,7 +57,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
  useEffect(()=>{mounted.current=true;let alive=true;readDraft().then(d=>{if(alive&&revision.current===0)setDraft(d);}).catch(()=>{if(alive)setStorage("storage");}).finally(()=>{if(alive)setHydrated(true);});return()=>{alive=false;mounted.current=false;fileRevision.current++;};},[]);
  useEffect(()=>{if(!hydrated)return;let alive=true;const generation=revision.current;setStorage("saving");saveDraft(draft).then(()=>{if(alive&&revision.current===generation)setStorage("saved");}).catch(()=>{if(alive&&revision.current===generation)setStorage("storage");});return()=>{alive=false;};},[draft,hydrated]);
  useEffect(()=>{if(editorFocus.current){editorFocus.current=false;titleRef.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[editor,creative,titleRef]);
- function edit(patch:Partial<Draft>){setReview(null);revision.current++;setStorage("saving");setDraft(d=>({...d,...patch}));}
+ function edit(patch:Partial<Draft>){setReview(null);revision.current++;setStorage("saving");setDraft(d=>({...d,creativeConfirmed:"no",...patch}));}
  function pick(camera:boolean){const el=input.current;if(!el)return;if(camera)el.setAttribute("capture","environment");else el.removeAttribute("capture");el.click();}
  async function take(file?:File){
    if(!file)return;
@@ -108,7 +108,7 @@ export default function AddProduct({lang,back,titleRef,Button}:{lang:Lang;back:(
    <CreativeStudio lang={lang} photo={draft.photo} title={draft.title.trim()} price={money(price)+" "+t.currency}
      kind={(["product","lifestyle","banner","ugc"].includes(draft.creativeKind)?draft.creativeKind:"product") as CreativeKind}
      ratio={(["1:1","4:5","9:16"].includes(draft.creativeRatio)?draft.creativeRatio:"1:1") as CreativeRatio}
-     onKind={creativeKind=>updateCreative({creativeKind})} onRatio={creativeRatio=>updateCreative({creativeRatio})} Button={Button}/>
+     onKind={creativeKind=>updateCreative({creativeKind,creativeConfirmed:"no"})} onRatio={creativeRatio=>updateCreative({creativeRatio,creativeConfirmed:"no"})} confirmed={draft.creativeConfirmed==="yes"} onConfirm={()=>updateCreative({creativeConfirmed:"yes"})} storage={storage} Button={Button}/>
 
  </div>:editor?<div className="editor-fields product-editor-v1 product-editor-v2">
    <div className="editor-media-card">
