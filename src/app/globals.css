@@ -406,3 +406,47 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 .entry .campaign-error{color:#9f2525;margin:0}
 .campaign-confirm{display:grid;gap:8px}.entry .campaign-confirm p{color:#50584b;margin:0}
 @media(max-width:350px){.campaign-card,.campaign-summary{padding:12px}.campaign-channel{gap:7px;padding:9px}.channel-mark{width:32px;height:32px}.campaign-summary-row{font-size:12px}}
+
+/* Screen 05 — local storefront and checkout review. */
+.landing-v1,.checkout-view{display:grid;gap:14px;min-width:0}
+.landing-local{justify-self:start;border-radius:99px;padding:8px 12px;background:#e9efdf;color:#50584b;font-size:12px;font-weight:650}
+.landing-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.landing-mode button{min-height:46px;border:1px solid #dce3d4;border-radius:14px;background:white;color:#171a16;padding:9px 6px;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.landing-mode button[aria-pressed=true]{background:#dff2a5;border-color:#819c35}
+.landing-settings,.checkout-card{border:1px solid #dce3d4;border-radius:20px;background:white;padding:14px;display:grid;gap:12px;min-width:0;margin:0}
+.landing-settings legend,.checkout-card legend{padding:0 5px;color:#50584b;font-size:14px;font-weight:700}
+.landing-product{border-radius:24px;overflow:hidden;border:1px solid #dce3d4;background:white;min-width:0}
+.landing-image{aspect-ratio:1.08;display:grid;place-items:center;overflow:hidden;background:#f0f3eb;color:#50584b;font-size:14px}
+.landing-image img{width:100%;height:100%;min-height:0;object-fit:contain}
+.landing-product[data-layout=editorial] .landing-image{background:radial-gradient(ellipse at 50% 30%,#fff5db,#d7c8ad)}
+.landing-info{display:grid;gap:12px;padding:18px;overflow-wrap:anywhere}
+.landing-info h2{font-size:clamp(23px,6vw,30px);line-height:1.14;letter-spacing:-.7px;margin:0}
+.landing-info h3{margin:5px 0 0;font-size:15px}
+.landing-stock{justify-self:start;font-size:12px;padding:5px 9px;border-radius:99px;color:#31491b;background:#e9efdf;font-weight:650}
+.landing-stock[data-available=false]{background:#f5e7e4;color:#873528}
+.landing-price{font-size:25px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.entry .landing-description{white-space:pre-wrap;margin:0;color:#50584b;font-size:14px;line-height:1.55}
+.landing-buy:disabled,.quantity-stepper button:disabled{opacity:.55;cursor:default}
+.checkout-view h2{margin:0;font-size:22px;letter-spacing:-.5px}
+.checkout-product{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dce3d4;border-radius:20px;background:white;min-width:0}
+.checkout-product img{width:76px;height:76px;object-fit:contain;background:#e9efdf;border-radius:12px;flex:none}
+.checkout-product>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.checkout-product strong{font-size:17px}.checkout-product span{font-size:14px;font-weight:650}
+.checkout-card label{font-size:14px;font-weight:650;color:#50584b}
+.quantity-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.quantity-stepper button,.quantity-stepper input{min-height:46px;border:1px solid #dce3d4;border-radius:12px;background:#f9faf7;color:#171a16;text-align:center;font-size:18px;font-weight:700;min-width:0;width:100%}
+.quantity-stepper input[aria-invalid=true]{border-color:#9f2525}
+.payment-methods{display:grid;gap:8px}
+.payment-method{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border:1px solid #dce3d4;border-radius:14px;padding:12px;color:#171a16;background:white;text-align:left}
+.payment-method[aria-pressed=true]{background:#e9efdf;border-color:#819c35}
+.payment-method small{font-size:12px;color:#50584b}
+.checkout-summary{display:grid;gap:12px;padding:18px;border-radius:22px;background:#e9efdf;border:1px solid #d0d9c5}
+.checkout-summary>div{display:flex;justify-content:space-between;align-items:start;gap:10px;color:#50584b;font-size:13px}
+.checkout-summary strong{color:#171a16;overflow-wrap:anywhere;text-align:right;min-width:0}
+.checkout-summary .checkout-subtotal{display:grid;border-top:1px solid #cbd7bc;padding-top:12px}
+.checkout-subtotal strong{font-size:27px;color:#31491b;text-align:left;letter-spacing:-.5px}
+.checkout-summary small,.landing-privacy,.checkout-confirm small{color:#50584b;font-size:12px;line-height:1.4}
+.entry .landing-notice{margin:0;padding:12px;background:white;border:1px solid #dce3d4;border-radius:15px;color:#50584b;font-size:13px}
+.entry .checkout-error{margin:0;color:#9f2525}
+.checkout-confirm{display:grid;gap:8px}
+@media(max-width:350px){.landing-info,.checkout-summary,.checkout-card{padding:12px}.landing-mode button{font-size:11px}}
