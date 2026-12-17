@@ -450,3 +450,40 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 .entry .checkout-error{margin:0;color:#9f2525}
 .checkout-confirm{display:grid;gap:8px}
 @media(max-width:350px){.landing-info,.checkout-summary,.checkout-card{padding:12px}.landing-mode button{font-size:11px}}
+
+/* Screen 06 — actual-data empty states and explicitly hypothetical planning. */
+.dashboard-v1{display:grid;gap:14px;min-width:0}
+.dashboard-product{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dce3d4;border-radius:20px;padding:12px;min-width:0}
+.dashboard-product img{width:76px;height:76px;object-fit:contain;background:#e9efdf;border-radius:14px;flex:none}
+.dashboard-product>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.dashboard-product strong{font-size:18px}.dashboard-product span{font-size:14px;font-weight:650}
+.dashboard-card{display:grid;gap:12px;background:white;border:1px solid #dce3d4;border-radius:22px;padding:16px;min-width:0}
+.dashboard-card h2{font-size:18px;font-weight:750;letter-spacing:-.4px;margin:0}
+.dashboard-period{display:flex;gap:8px}
+.dashboard-period button{flex:1;min-height:44px;border:1px solid #dce3d4;border-radius:12px;background:white;color:#171a16;font-size:13px;font-weight:650}
+.dashboard-period button[aria-pressed=true]{background:#dff2a5;border-color:#819c35}
+.dashboard-actual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dashboard-stat{display:grid;gap:6px;align-content:start;border:1px solid #e1e6db;border-radius:14px;background:#f9faf7;padding:12px;min-width:0}
+.dashboard-stat span{font-size:12px;color:#50584b;overflow-wrap:anywhere}
+.dashboard-stat strong{font-size:23px;line-height:1;color:#50584b}
+.dashboard-empty{background:#e9efdf;border-radius:15px;padding:13px;color:#31491b}
+.dashboard-empty strong{font-size:14px}
+.entry .dashboard-empty p{color:#50584b;margin:5px 0 0;font-size:12px;line-height:1.45}
+.dashboard-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:#50584b}
+.dashboard-row strong{color:#171a16;text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.dashboard-card small,.dashboard-storage{font-size:11px;line-height:1.45;color:#50584b}
+.dashboard-scenario label{font-size:13px;font-weight:650;color:#50584b}
+.dashboard-scenario input{width:100%;min-width:0;min-height:46px;border:1px solid #dce3d4;border-radius:14px;background:#f9faf7;color:#171a16;padding:10px;font-size:17px;font-weight:700}
+.dashboard-scenario input[aria-invalid=true]{border-color:#9f2525}
+.dashboard-result{background:#e9efdf;border-radius:14px;padding:12px}
+.dashboard-result .dashboard-row{display:grid;gap:8px}
+.dashboard-result .dashboard-row strong{font-size:24px;text-align:left;color:#31491b}
+.dashboard-result[data-negative=true]{background:#f6e9e6}
+.dashboard-result[data-negative=true] strong{color:#9f2525}
+.dashboard-provider{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;border-bottom:1px solid #e2e7dc;padding:7px 0}
+.dashboard-provider:last-child{border:0}
+.dashboard-provider span{color:#50584b;font-size:12px}
+.entry .dashboard-error{color:#9f2525;margin:0}
+.entry .dashboard-feedback{color:#50584b;margin:0}
+.dashboard-export:disabled{opacity:.55;cursor:default}
+@media(max-width:350px){.dashboard-card{padding:12px}.dashboard-row{font-size:12px;gap:8px}.dashboard-stat{padding:10px}}
