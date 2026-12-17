@@ -185,3 +185,5 @@ h1{font-size:clamp(31px,9.5vw,46px);line-height:1.04;letter-spacing:-.057em;font
 @keyframes source-compact-v5{0%{opacity:0;transform:translate(52%,15%) scale(.85)}12%,25%{opacity:1;transform:translate(52%,0) scale(1.12)}49%,100%{opacity:1;transform:rotate(-6deg)}}
 @keyframes creative-compact-v5{0%,27%{opacity:0;transform:translate(-28%,14%) scale(.83) rotate(-5deg)}54%{opacity:1;transform:translate(-10%,0) scale(1.07)}76%,100%{opacity:1;transform:none}}
 @keyframes sale-compact-v5{0%,67%{opacity:0;transform:translateY(16px) scale(.92)}86%{opacity:1;transform:translateY(-2px) scale(1.025)}100%{opacity:1;transform:none}}
+
+.entry input::placeholder{color:var(--secondary);opacity:1}
